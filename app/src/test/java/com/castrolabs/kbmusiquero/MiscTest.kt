@@ -63,4 +63,27 @@ class MiscTest {
         val bw = PhotoFilters.process(px, w, h, PhotoFilters.BW)
         assertTrue(bw.all { ((it shr 16) and 0xFF) == ((it shr 8) and 0xFF) && ((it shr 8) and 0xFF) == (it and 0xFF) })
     }
+
+    /** Legibilidad: relleno ≥ 4.5:1 contra la carcasa base; relleno o contorno ≥ 3:1 contra cada tono; relleno/contorno ≥ 4.5:1. 20 temas. */
+    @Test fun logoIsReadableOnAllThemes() {
+        for (t in Themes.ALL) {
+            val ink = com.castrolabs.kbmusiquero.theme.Legibility.logoInk(t)
+            val base = com.castrolabs.kbmusiquero.theme.Legibility.contrast(ink.fill, t.shell.base.copy(alpha = 1f))
+            // en cada tono de la carcasa, el relleno o el contorno (3 dp) deben separar la letra del fondo (≥ 3:1)
+            val worst = listOf(t.shell.base, t.shell.light, t.shell.dark).minOf { tone ->
+                maxOf(com.castrolabs.kbmusiquero.theme.Legibility.contrast(ink.fill, tone.copy(alpha = 1f)),
+                      com.castrolabs.kbmusiquero.theme.Legibility.contrast(ink.outline, tone.copy(alpha = 1f)))
+            }
+            val outline = com.castrolabs.kbmusiquero.theme.Legibility.contrast(ink.fill, ink.outline)
+            assertTrue("${t.id}: base=$base", base >= 4.5)
+            assertTrue("${t.id}: peor tono=$worst", worst >= 3.0)
+            assertTrue("${t.id}: contorno=$outline", outline >= 4.5)
+        }
+    }
+
+    @Test fun contrastMatchesWcagReference() {
+        val L = com.castrolabs.kbmusiquero.theme.Legibility
+        assertEquals(21.0, L.contrast(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.graphics.Color.White), 0.01)
+        assertEquals(1.0, L.contrast(androidx.compose.ui.graphics.Color.Red, androidx.compose.ui.graphics.Color.Red), 1e-9)
+    }
 }

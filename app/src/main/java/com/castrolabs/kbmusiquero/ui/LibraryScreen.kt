@@ -91,7 +91,7 @@ fun LibraryScreen(vm: MainViewModel, s: AppSettings, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(pl.bg).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             KbButton3D(Icons.AutoMirrored.Filled.ArrowBack, theme.buttons.colors[4], stringResource(R.string.back), { if (group != null) group = null else onBack() }, size = 44.dp)
-            Text("  " + (group ?: stringResource(R.string.library)), color = pl.text, fontSize = 22.sp, fontFamily = theme.titleFont, modifier = Modifier.weight(1f), maxLines = 1)
+            Text("  " + (group ?: stringResource(R.string.library)), color = pl.text, fontSize = 22.sp, fontFamily = com.castrolabs.kbmusiquero.theme.KbFonts.Montserrat, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1)
             if (granted) IconButton({ vm.scanLibrary() }) { Icon(Icons.Filled.Refresh, stringResource(R.string.scanning), tint = pl.text) }
         }
         if (!granted) {

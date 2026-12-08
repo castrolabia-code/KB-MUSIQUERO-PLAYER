@@ -4,12 +4,15 @@ enum class PhotoMode { FRAME, BACKGROUND, BOTH, OFF, ALBUM_ART }
 enum class GraphicsQuality(val fps: Int) { LOW(30), BALANCED(60), HIGH(60) }
 enum class UiMode { FULL, COMPACT, CAR }
 enum class TextAlignOpt { START, CENTER, END }
+/** Zona que cubre la foto en modo transparencia (velo sobre toda la app). */
+enum class OverlayArea { FULL, TOP_HALF, TOP_THIRD }
 
 data class EditionStyle(
     val text: String = "Versión Pedro",
     val fontIndex: Int = 1,            // índice en KbFonts.EDITION
     val sizeSp: Float = 22f,
-    val color: Long = 0xFF2B2118,
+    /** 0 = automático: el color más legible para el tema actual. */
+    val color: Long = 0L,
     val align: TextAlignOpt = TextAlignOpt.CENTER,
     val offsetX: Float = 0f,
     val offsetY: Float = 0f,
@@ -35,6 +38,22 @@ data class PhotoSettings(
     val backgroundBlur: Float = 0f, // 0..1
     val filter: Int = 0,
     val contrastLayer: Boolean = true,
+    /** Velo: la foto se dibuja ENCIMA de toda la interfaz con transparencia (no bloquea los toques). */
+    val overlay: Boolean = true,
+    val overlayOpacity: Float = 0.28f,
+    val overlayArea: OverlayArea = OverlayArea.FULL,
+    val overlayFade: Boolean = true,
+    val overlayAllScreens: Boolean = true,
+)
+
+/** Logotipo "MUSIQUERO": imagen circular propia (o la foto principal) + palabra. */
+data class LogoSettings(
+    val hasImage: Boolean = false,
+    val version: Long = 0,
+    val useMainPhoto: Boolean = false,
+    val showImage: Boolean = true,
+    val zoom: Float = 1f,
+    val offsetY: Float = -0.35f,
 )
 
 data class EqState(
@@ -63,6 +82,7 @@ data class AppSettings(
     val themeId: String = "yellow_urban",
     val edition: EditionStyle = EditionStyle(),
     val photo: PhotoSettings = PhotoSettings(),
+    val logo: LogoSettings = LogoSettings(),
     val eq: EqState = EqState(),
     val viz: VizSettings = VizSettings(),
     val quality: GraphicsQuality = GraphicsQuality.BALANCED,
@@ -74,5 +94,6 @@ data class AppSettings(
     val playlistExpanded: Boolean = true,
     val favorites: Set<String> = emptySet(),
     val customThemesJson: String = "[]",
+    val privateSeeded: Boolean = false,
     val loaded: Boolean = false,
 )

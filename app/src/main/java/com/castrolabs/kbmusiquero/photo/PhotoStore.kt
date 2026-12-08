@@ -15,19 +15,22 @@ import java.io.File
 object PhotoStore {
     const val MAX_DIM = 1600
     private fun dir(ctx: Context) = File(ctx.filesDir, "photo").apply { mkdirs() }
-    fun file(ctx: Context) = File(dir(ctx), "original.jpg")
-    fun exists(ctx: Context) = file(ctx).exists()
+    const val PHOTO = "original.jpg"
+    /** Imagen del logotipo "MUSIQUERO" (independiente de la foto principal). */
+    const val LOGO = "logo.jpg"
+    fun file(ctx: Context, name: String = PHOTO) = File(dir(ctx), name)
+    fun exists(ctx: Context, name: String = PHOTO) = file(ctx, name).exists()
 
     /** Copia redimensionada a JPEG interno. Devuelve true si tuvo éxito. */
-    fun importFrom(ctx: Context, uri: Uri): Boolean = runCatching {
+    fun importFrom(ctx: Context, uri: Uri, name: String = PHOTO): Boolean = runCatching {
         val bmp = decodeBounded(ctx, uri) ?: return false
-        val tmp = File(dir(ctx), "tmp.jpg")
+        val tmp = File(dir(ctx), "tmp_$name")
         tmp.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         bmp.recycle()
-        tmp.renameTo(file(ctx))
+        tmp.renameTo(file(ctx, name))
     }.getOrDefault(false)
 
-    fun importBytes(ctx: Context, bytes: ByteArray): Boolean = runCatching {
+    fun importBytes(ctx: Context, bytes: ByteArray, name: String = PHOTO): Boolean = runCatching {
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
         if (opts.outWidth <= 0 || opts.outHeight <= 0 || opts.outWidth.toLong() * opts.outHeight > 80_000_000L) return false
@@ -35,14 +38,14 @@ object PhotoStore {
         while (opts.outWidth / sample > MAX_DIM * 2 || opts.outHeight / sample > MAX_DIM * 2) sample *= 2
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return false
         val scaled = scaleDown(bmp)
-        file(ctx).outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        file(ctx, name).outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         true
     }.getOrDefault(false)
 
-    fun delete(ctx: Context) { dir(ctx).listFiles()?.forEach { it.delete() } }
+    fun delete(ctx: Context, name: String = PHOTO) { file(ctx, name).delete() }
 
-    fun load(ctx: Context, maxDim: Int = MAX_DIM): Bitmap? {
-        val f = file(ctx); if (!f.exists()) return null
+    fun load(ctx: Context, maxDim: Int = MAX_DIM, name: String = PHOTO): Bitmap? {
+        val f = file(ctx, name); if (!f.exists()) return null
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(f.path, opts)
         var sample = 1

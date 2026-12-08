@@ -21,8 +21,16 @@ keytool -genkeypair -v -keystore kb-release.jks -keyalg RSA -keysize 4096 -valid
 ```
 
 ## Edición privada con la foto de Pedro
-El repositorio es público: la foto no se versiona. Opciones: cargarla desde la app (Configuración → Fotografía), o
-generar capturas locales con `-PkbPrivatePhoto=/ruta/foto.jpg` (la imagen resultante debe quedar fuera del repo).
+El repositorio es público: las imágenes personales no se versionan. Opciones:
+1. Cargarlas desde la app: Configuración → Fotografía y Configuración → Logotipo.
+2. Compilar localmente un APK privado que ya las incluya (solo en ese APK, generado en `build/`, ignorado por git):
+   ```bash
+   ./gradlew assembleDebug -PkbPrivatePhoto=/ruta/foto.jpg -PkbPrivateLogo=/ruta/logo.jpg
+   ```
+   Al primer inicio la app importa esas imágenes a su almacenamiento interno privado. **No distribuir ese APK
+   públicamente.** CI nunca pasa estas propiedades.
+3. Capturas locales: `./gradlew recordPaparazziDebug -PkbPrivatePhoto=... -PkbPrivateLogo=...`; mover el PNG
+   `*private*` fuera del repo (está en `.gitignore`).
 
 ## Instalar en un teléfono
 Descargar el artefacto `apk-debug` de GitHub Actions (o compilar) e instalar con `adb install app-debug.apk`

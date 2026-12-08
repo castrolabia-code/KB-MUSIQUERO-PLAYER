@@ -51,7 +51,7 @@ data class PlayerUi(
     val shuffle: Boolean = false,
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val speed: Float = 1f,
-    val volume: Float = 1f,
+    val volume: Float = 0.5f,
     val format: AudioFormatInfo = AudioFormatInfo(),
     val queue: List<QueueEntry> = emptyList(),
     val currentIndex: Int = -1,

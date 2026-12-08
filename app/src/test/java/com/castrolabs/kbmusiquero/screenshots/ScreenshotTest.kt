@@ -1,5 +1,12 @@
 package com.castrolabs.kbmusiquero.screenshots
 
+import com.castrolabs.kbmusiquero.data.EditionStyle
+import com.castrolabs.kbmusiquero.ui.components.kbShell
+import com.castrolabs.kbmusiquero.ui.components.EditionLabel
+import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
+import com.castrolabs.kbmusiquero.ui.components.PhotoVeil
+import com.castrolabs.kbmusiquero.ui.components.LocalLogoImage
+import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -96,13 +103,37 @@ class ScreenshotTest {
     @Test fun player_holographic() = paparazzi.snapshot { Player(Themes.HOLOGRAPHIC) }
     @Test fun player_digitalMatrix() = paparazzi.snapshot { Player(Themes.DIGITAL_MATRIX) }
 
-    /** Solo se ejecuta con -PkbPrivatePhoto: la imagen resultante queda en build/ y NO se versiona. */
+    /** Solo se ejecuta con -PkbPrivatePhoto (y opcionalmente -PkbPrivateLogo): la imagen queda en build/ y NO se versiona. */
     @Test fun player_private_pedro() {
         val bmp = privatePhoto() ?: return
+        val logo = System.getProperty("kbPrivateLogo")?.let { BitmapFactory.decodeFile(it) }?.asImageBitmap()
+        val s = settings(true).let { it.copy(photo = it.photo.copy(overlay = true)) }
         paparazzi.snapshot {
-            CompositionLocalProvider(LocalKbTheme provides Themes.YELLOW_URBAN) {
+            CompositionLocalProvider(LocalKbTheme provides Themes.YELLOW_URBAN, LocalLogoImage provides logo) {
                 Box(Modifier.fillMaxSize().background(Themes.YELLOW_URBAN.shell.dark)) {
-                    PortraitLayout(PlayerCallbacks(), eq, settings(true), ui, bmp, nav, false, compact = false) {}
+                    PortraitLayout(PlayerCallbacks(), eq, s, ui, bmp, nav, false, compact = false) {}
+                    PhotoVeil(bmp, s.photo)
+                }
+            }
+        }
+    }
+
+    /** Logotipo "MUSIQUERO" en los 20 temas (emblema vectorial por defecto): verificación visual de legibilidad. */
+    @Test fun logos_all20() {
+        paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(screenHeight = 3100, softButtons = false))
+        paparazzi.snapshot {
+            Column(Modifier.fillMaxSize().background(Color(0xFF202020)).padding(6.dp)) {
+                Themes.ALL.chunked(2).forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { t ->
+                            CompositionLocalProvider(LocalKbTheme provides t) {
+                                Column(Modifier.weight(1f).padding(4.dp).kbShell(t, 1).padding(10.dp)) {
+                                    GraffitiLogo()
+                                    EditionLabel(EditionStyle())
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

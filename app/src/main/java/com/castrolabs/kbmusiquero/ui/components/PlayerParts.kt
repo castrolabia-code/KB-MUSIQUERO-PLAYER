@@ -76,6 +76,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.castrolabs.kbmusiquero.R
 import com.castrolabs.kbmusiquero.data.EditionStyle
+import com.castrolabs.kbmusiquero.data.LogoSettings
+import com.castrolabs.kbmusiquero.data.OverlayArea
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import com.castrolabs.kbmusiquero.theme.Legibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.castrolabs.kbmusiquero.data.PhotoSettings
 import com.castrolabs.kbmusiquero.data.TextAlignOpt
 import com.castrolabs.kbmusiquero.playback.PlayerUi
@@ -85,41 +98,98 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.media3.common.Player
 
-/** Logotipo grafiti tridimensional: extrusión en capas + contorno + relleno multicolor por letra. */
+/** Imagen del logotipo provista por KbRoot (null = emblema vectorial por defecto). */
+val LocalLogoImage = androidx.compose.runtime.staticCompositionLocalOf<ImageBitmap?> { null }
+val LocalLogoSettings = androidx.compose.runtime.staticCompositionLocalOf { LogoSettings() }
+
+/**
+ * Logotipo "MUSIQUERO": emblema circular (imagen del usuario o disco vectorial) + palabra en Anton con
+ * extrusión 3D, contorno y relleno elegidos por contraste (Legibility) para ser legible en todos los temas.
+ */
 @Composable
-fun GraffitiLogo(modifier: Modifier = Modifier, text: String = "KB MUSIQUERO PLAYER", maxSp: Float = 40f) {
+fun GraffitiLogo(modifier: Modifier = Modifier, text: String = "MUSIQUERO", maxSp: Float = 64f) {
     val theme = LocalKbTheme.current
-    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val px = with(LocalDensity.current) { maxWidth.toPx() }
-        val fs = with(LocalDensity.current) { (px / (text.length * 0.92f)).toSp() }.value.coerceAtMost(maxSp)
-        val colored = buildAnnotatedString {
-            var ci = 0
-            text.forEach { ch -> if (ch == ' ') append(ch) else withStyle(SpanStyle(color = theme.logoColors[ci++ % theme.logoColors.size])) { append(ch) } }
+    val ink = remember(theme) { Legibility.logoInk(theme) }
+    val img = LocalLogoImage.current
+    val ls = LocalLogoSettings.current
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "KB $text Player" },
+        contentAlignment = Alignment.Center) {
+        val showBadge = ls.showImage
+        val gap = 10.dp
+        val base = TextStyle(fontFamily = KbFonts.Anton, fontSize = 100.sp, letterSpacing = 1.5.sp, textAlign = TextAlign.Center)
+        val w100 = remember(text) { measurer.measure(text, base).size }
+        val avail = with(density) { maxWidth.toPx() }
+        // la insignia ocupa ~ la altura del texto: ancho total ≈ texto + altura + separación
+        val ratio = w100.height.toFloat() / w100.width
+        val gapPx = with(density) { gap.toPx() }
+        val textPx = if (showBadge) (avail - gapPx) / (1f + ratio * 0.95f) else avail
+        val fsVal = (100f * textPx * 0.86f / w100.width).coerceAtMost(maxSp)
+        val style = base.copy(fontSize = fsVal.sp)
+        val badgePx = w100.height * fsVal / 100f * 0.95f
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (showBadge) {
+                LogoBadge(img, ls, Modifier.size(with(density) { badgePx.toDp() }))
+                Spacer(Modifier.width(gap))
+            }
+            Box {
+                for (i in 4 downTo 1) Text(text, Modifier.offset(x = (i * .7f).dp, y = (i * .9f).dp), style = style.copy(color = ink.depth.copy(alpha = .85f)), maxLines = 1, softWrap = false)
+                Text(text, style = style.copy(color = ink.outline, drawStyle = Stroke(width = with(density) { 3.dp.toPx() }, join = androidx.compose.ui.graphics.StrokeJoin.Round)), maxLines = 1, softWrap = false)
+                Text(text, style = style.copy(brush = Brush.verticalGradient(listOf(ink.fill, ink.fill.copy(alpha = .86f)))), maxLines = 1, softWrap = false)
+                // franja de color del tema bajo la palabra (identidad grafiti, sin afectar la lectura)
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(.92f).offset(y = 2.dp).height(4.dp).clip(RoundedCornerShape(2.dp))
+                    .background(Brush.horizontalGradient(theme.logoColors)))
+            }
         }
-        val base = TextStyle(fontFamily = theme.titleFont, fontSize = fs.sp, textAlign = TextAlign.Center, letterSpacing = 0.5.sp)
-        val depth = theme.shell.dark.darken(.5f)
-        for (i in 5 downTo 1) Text(text, Modifier.offset(x = (i * .6f).dp, y = (i * .9f).dp), style = base.copy(color = depth.copy(alpha = .9f)), maxLines = 1)
-        Text(text, style = base.copy(color = theme.shell.ink, drawStyle = Stroke(width = with(LocalDensity.current) { 2.5.dp.toPx() })), maxLines = 1)
-        Text(colored, style = base, maxLines = 1)
-        // brillo superior
-        Text(text, Modifier.offset(y = (-0.8).dp).alpha(.25f), style = base.copy(color = Color.White), maxLines = 1)
     }
 }
+
+/** Emblema circular con anillo 3D. Si no hay imagen, dibuja un disco de vinilo original (vectorial). */
+@Composable
+fun LogoBadge(img: ImageBitmap?, ls: LogoSettings, modifier: Modifier) {
+    val theme = LocalKbTheme.current
+    val ring = Brush.sweepGradient(theme.logoColors + theme.logoColors.first())
+    Box(modifier.shadowCompat().clip(CircleShape).background(ring).padding(3.dp).clip(CircleShape).background(Color(0xFF111111)),
+        contentAlignment = Alignment.Center) {
+        if (img != null) {
+            Image(img, null, Modifier.fillMaxSize().scale(ls.zoom), contentScale = ContentScale.Crop,
+                alignment = androidx.compose.ui.BiasAlignment(0f, ls.offsetY.coerceIn(-1f, 1f)))
+        } else {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val r = size.minDimension / 2
+                for (k in 1..5) drawCircle(Color.White.copy(alpha = .10f), r * (0.45f + k * 0.1f), style = Stroke(1.2f))
+                drawCircle(Brush.linearGradient(theme.logoColors), r * 0.38f)
+                drawCircle(Color(0xFF111111), r * 0.07f)
+                drawArc(Color.White.copy(alpha = .35f), 200f, 50f, false, style = Stroke(r * 0.06f, cap = StrokeCap.Round),
+                    topLeft = Offset(r * 0.2f, r * 0.2f), size = Size(r * 1.6f, r * 1.6f))
+            }
+        }
+        // brillo superior
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .22f), Color.Transparent, Color.Transparent))))
+    }
+}
+
+private fun Modifier.shadowCompat() = this.then(Modifier.drawBehind {
+    drawCircle(Color.Black.copy(alpha = .35f), size.minDimension / 2, center = Offset(size.width / 2 + 2f, size.height / 2 + 4f))
+})
 
 @Composable
 fun EditionLabel(e: EditionStyle, modifier: Modifier = Modifier) {
     val theme = LocalKbTheme.current
     val family = KbFonts.EDITION.getOrNull(e.fontIndex)?.second ?: KbFonts.Marker
     val align = when (e.align) { TextAlignOpt.START -> TextAlign.Start; TextAlignOpt.CENTER -> TextAlign.Center; TextAlignOpt.END -> TextAlign.End }
-    val col = Color(e.color.toInt()).let { if (it.alpha == 0f) theme.shell.ink else it }
+    val col = if (e.color == 0L) Legibility.logoInk(theme).fill else Color(e.color.toInt())
     val style = TextStyle(fontFamily = family, fontSize = e.sizeSp.sp, textAlign = align,
         shadow = if (e.shadow) Shadow(Color.Black.copy(alpha = .45f), Offset(3f, 4f), 4f) else null)
     val content = if (e.rainbow) buildAnnotatedString {
         e.text.forEachIndexed { i, ch -> withStyle(SpanStyle(color = theme.logoColors[i % theme.logoColors.size])) { append(ch) } }
     } else buildAnnotatedString { append(e.text) }
     Box(modifier.fillMaxWidth().offset(e.offsetX.dp, e.offsetY.dp)) {
-        if (e.outline) Text(e.text, Modifier.fillMaxWidth(), style = style.copy(color = theme.shell.ink.let { if (col.luminance() < .5f) Color.White else Color.Black },
-            drawStyle = Stroke(width = 5f), shadow = null), maxLines = 1)
+        // contorno automático si el color elegido no contrasta lo suficiente con la carcasa del tema
+        val autoOutline = !e.rainbow && Legibility.contrast(col, theme.shell.base.copy(alpha = 1f)) < 3.0
+        if (e.outline || autoOutline || e.rainbow) Text(e.text, Modifier.fillMaxWidth(), style = style.copy(color = if (e.rainbow) Color(0xFF141218) else if (col.luminance() < .5f) Color.White else Color.Black,
+            drawStyle = Stroke(width = 6f, join = androidx.compose.ui.graphics.StrokeJoin.Round), shadow = null), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(content, Modifier.fillMaxWidth(), style = style.copy(color = col), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -303,8 +373,30 @@ fun PanelHeader(title: String, expanded: Boolean, onToggle: () -> Unit, modifier
     val theme = LocalKbTheme.current
     Row(modifier.fillMaxWidth().clickable { onToggle() }.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween) {
-        Text((if (expanded) "▾ " else "▸ ") + title, Modifier.weight(1f), style = TextStyle(fontFamily = theme.titleFont, fontSize = 17.sp, color = theme.shell.ink),
+        Text((if (expanded) "▾ " else "▸ ") + title, Modifier.weight(1f), style = TextStyle(fontFamily = KbFonts.Montserrat, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Legibility.logoInk(theme).fill),
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing()
+    }
+}
+
+/**
+ * Velo fotográfico: la foto se dibuja ENCIMA de toda la interfaz con transparencia configurable.
+ * No tiene manejadores de toque, así que nunca bloquea botones ni sliders.
+ */
+@Composable
+fun PhotoVeil(photo: Bitmap, p: PhotoSettings, modifier: Modifier = Modifier) {
+    val frac = when (p.overlayArea) { OverlayArea.FULL -> 1f; OverlayArea.TOP_HALF -> 0.5f; OverlayArea.TOP_THIRD -> 0.34f }
+    val img = remember(photo) { photo.asImageBitmap() }
+    Box(modifier.fillMaxSize().semantics { contentDescription = "" }) {
+        Image(img, null,
+            Modifier.fillMaxWidth().fillMaxHeight(frac).align(Alignment.TopCenter).clipToBounds()
+                .graphicsLayer { alpha = p.overlayOpacity.coerceIn(0f, 1f); compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    if (p.overlayFade) drawRect(Brush.verticalGradient(0f to Color.Black, 0.62f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }
+                .scale(p.zoom).rotate(p.rotation),
+            contentScale = ContentScale.Crop, alignment = androidx.compose.ui.BiasAlignment(p.offsetX.coerceIn(-1f, 1f), p.offsetY.coerceIn(-1f, 1f)),
+            colorFilter = photoColorFilter(p))
     }
 }

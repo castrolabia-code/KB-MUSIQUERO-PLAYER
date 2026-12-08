@@ -103,14 +103,15 @@ class PlaybackService : MediaSessionService() {
 
     private fun restoreQueue(player: ExoPlayer) {
         scope.launch {
-            val saved = repo.loadQueue() ?: return@launch
+            val saved = repo.loadQueue()
+            if (saved == null) { player.volume = SettingsRepository.DEFAULT_VOLUME; return@launch }
+            player.volume = saved.volume.coerceIn(0f, 1f)
             val items = QueueCodec.decode(saved.json)
             if (items.isEmpty() || player.mediaItemCount > 0) return@launch
             player.setMediaItems(items, saved.index.coerceIn(0, items.size - 1), saved.positionMs.coerceAtLeast(0))
             player.shuffleModeEnabled = saved.shuffle
             player.repeatMode = saved.repeat
             player.playbackParameters = PlaybackParameters(saved.speed.coerceIn(0.5f, 2f))
-            player.volume = saved.volume.coerceIn(0f, 1f)
             player.prepare() // preparado, sin reproducir automáticamente
         }
     }

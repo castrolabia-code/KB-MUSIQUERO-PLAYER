@@ -13,7 +13,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 3 | Shuffle, Repeat off/lista/canción | Implementada | PlayerConnection.cycleRepeat | Captura (estado LED) | — |
 | 4 | Seek por toque/arrastre; oculto en vivo | Implementada | ProgressSlider3D | Captura | — |
 | 5 | Velocidad 0.5–2.0x conservando tono (Sonic) | Implementada | PlayerConnection.setSpeed | — | — |
-| 6 | Volumen general | Implementada | VolumeSpeed | — | Volumen del reproductor (no del sistema) |
+| 6 | Volumen general | Implementada | VolumeSpeed | — | Volumen del reproductor (no del sistema); 50 % por defecto (v0.1.1) |
 | 7 | Reproducción en segundo plano, notificación, pantalla bloqueada | Implementada | PlaybackService | — | Física pendiente |
 | 8 | Audio focus, llamadas, desconexión de auriculares | Implementada | PlaybackService (handleAudioFocus, becomingNoisy) | — | Física pendiente |
 | 9 | Persistencia/restauración de cola, posición, modos | Implementada | QueueCodec, SettingsRepository | — | URIs SAF requieren permiso persistente (se toma) |
@@ -44,7 +44,8 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 34 | Decodificación acotada / almacenamiento privado | Implementada | photo/PhotoStore.kt | — | — |
 | 35 | Nombre de edición editable (fuente, tamaño, color, alineación, posición, sombra, contorno, multicolor) | Implementada | EditionLabel, SettingsScreen | Captura | — |
 | 36 | Firma "By Castro Labs" fija | Implementada | Signature | Capturas | No se puede ocultar desde la app |
-| 37 | Logotipo grafiti 3D + icono adaptativo | Implementada | GraffitiLogo, res/drawable/ic_launcher_* | Capturas | — |
+| 37 | Logotipo "MUSIQUERO" con emblema de imagen + icono adaptativo | Probada automáticamente | GraffitiLogo, LogoBadge, Legibility | MiscTest.logoIsReadableOnAllThemes + captura logos_all20 | Contraste WCAG verificado en 20 temas; legibilidad en pantalla real pendiente |
+| 37b | Velo fotográfico (foto como transparencia sobre toda la app) | Implementada | PhotoVeil, KbRoot | Captura privada local | Visibilidad real en teléfono pendiente |
 | 38 | Splash de encendido (desactivable, respeta reducción de movimiento) | Implementada | KbRoot.Splash | — | — |
 | 39 | Biblioteca MediaStore (canciones/artistas/álbumes/géneros/años/carpetas/favoritos/recientes) | Implementada | library/LibraryRepository.kt, LibraryScreen | libraryFilterAndSort, libraryScales25k (búsqueda < 2 s en 25k) | Sin índice Room propio aún; carga en memoria proyección mínima |
 | 40 | Búsqueda y orden asc/desc | Probada automáticamente | LibraryQuery | MiscTest | — |
@@ -71,7 +72,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 61 | Exclusión de carpetas / carpetas SAF en biblioteca / escaneo cancelable | Pendiente | — | — | Fase 3b (Room) |
 
 ## Progreso calculado
-- Total: 61 funciones. Probadas automáticamente: 13. Implementadas (sin prueba automática de comportamiento): 34.
+- Total: 62 funciones (v0.1.1 agrega 37b). Probadas automáticamente: 14. Implementadas (sin prueba automática de comportamiento): 34.
   Pendientes: 14. Probadas físicamente: 0.
-- **Verificado automáticamente: 13/61 = 21 %. Implementado (incluye verificado): 47/61 = 77 %.**
+- **Verificado automáticamente: 14/62 = 23 %. Implementado (incluye verificado): 48/62 = 77 %.**
   Ningún criterio de aceptación de fase que exija pruebas físicas está cumplido aún.

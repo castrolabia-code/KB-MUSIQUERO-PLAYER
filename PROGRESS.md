@@ -1,5 +1,17 @@
 # PROGRESS — checkpoints
 
+## Checkpoint 2 — 2026-12-08 (v0.1.1: correcciones del propietario)
+Pedidos atendidos: volumen 50 % por defecto; foto como transparencia sobre toda la app (velo con opciones);
+Logotipo/Nombre de edición/Fotografía desplegables; cursor del nombre de edición corregido; tipografías Anton +
+Montserrat con contraste calculado en los 20 temas; logotipo con imagen del propietario + "MUSIQUERO".
+- La imagen del logotipo es personal → NO está en el repo. Se carga en Configuración → Logotipo o se incrusta en
+  un APK privado local con `-PkbPrivateLogo` (ver BUILD_INSTRUCTIONS).
+- Verificado: `testDebugUnitTest` (50 pruebas, 0 fallos, incluye `logoIsReadableOnAllThemes` y
+  `flatEqIsBitTransparent`), `lintDebug` 0 errores, `assembleDebug`, `assembleRelease`.
+- Pendiente físico: confirmar en el teléfono que ya no satura, que el velo se ve bien y que el cursor no salta.
+- Siguiente: Fase 3b / Fase 8 según ROADMAP.
+
+
 ## Checkpoint 1 — 2026-12-08 (sesión cloud inicial)
 **Repositorio**: estaba vacío → proyecto inicializado (`com.castrolabs.kbmusiquero`).
 

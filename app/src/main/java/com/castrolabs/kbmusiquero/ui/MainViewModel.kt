@@ -12,6 +12,7 @@ import com.castrolabs.kbmusiquero.audio.EqSettings
 import com.castrolabs.kbmusiquero.data.AppSettings
 import com.castrolabs.kbmusiquero.data.EditionStyle
 import com.castrolabs.kbmusiquero.data.EqState
+import com.castrolabs.kbmusiquero.data.LogoSettings
 import com.castrolabs.kbmusiquero.data.PhotoSettings
 import com.castrolabs.kbmusiquero.data.VizSettings
 import com.castrolabs.kbmusiquero.library.LibraryRepository
@@ -52,6 +53,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var photoKey: Pair<Long, Int>? = null
     private var original: Bitmap? = null
 
+    /** Imagen del logotipo (recortada a cuadrado, pequeña). */
+    private val _logo = MutableStateFlow<Bitmap?>(null)
+    val logo: StateFlow<Bitmap?> = _logo.asStateFlow()
+    private var logoKey: Long? = null
+
     private val _toast = MutableStateFlow<String?>(null)
     val toast: StateFlow<String?> = _toast.asStateFlow()
     fun toast(msg: String) { _toast.value = msg }
@@ -66,6 +72,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val key = s.photo.version to s.photo.filter
                 if (s.photo.hasPhoto && key != photoKey) { photoKey = key; refreshPhoto(s.photo) }
                 if (!s.photo.hasPhoto) { _photo.value = null; photoKey = null; original = null }
+                if (s.logo.hasImage && s.logo.version != logoKey) {
+                    logoKey = s.logo.version
+                    _logo.value = withContext(Dispatchers.IO) { PhotoStore.load(getApplication(), 512, PhotoStore.LOGO) }
+                }
+                if (!s.logo.hasImage) { _logo.value = null; logoKey = null }
+                if (!s.privateSeeded) { seedPrivateAssets(s) }
             }
         }
     }
@@ -146,13 +158,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun pickPhoto(uri: Uri) = viewModelScope.launch {
         val ok = withContext(Dispatchers.IO) { PhotoStore.importFrom(getApplication(), uri) }
         if (ok) { original = null; val p = settings.value.photo
-            repo.setPhoto(p.copy(hasPhoto = true, version = System.currentTimeMillis(), mode = if (p.mode == com.castrolabs.kbmusiquero.data.PhotoMode.OFF) com.castrolabs.kbmusiquero.data.PhotoMode.FRAME else p.mode)) }
+            repo.setPhoto(p.copy(hasPhoto = true, overlay = true, version = System.currentTimeMillis(),
+                mode = if (p.mode == com.castrolabs.kbmusiquero.data.PhotoMode.OFF) com.castrolabs.kbmusiquero.data.PhotoMode.FRAME else p.mode)) }
     }
     fun removePhoto() = viewModelScope.launch {
         withContext(Dispatchers.IO) { PhotoStore.delete(getApplication()) }
         original = null; repo.setPhoto(settings.value.photo.copy(hasPhoto = false, version = System.currentTimeMillis()))
     }
-    fun restorePhotoEdits() = setPhoto(settings.value.photo.let { PhotoSettings(mode = it.mode, hasPhoto = it.hasPhoto, version = it.version) })
+    // ---------- Logotipo ----------
+    fun setLogo(l: LogoSettings) = viewModelScope.launch { repo.setLogo(l) }
+    fun pickLogo(uri: Uri) = viewModelScope.launch {
+        val ok = withContext(Dispatchers.IO) { PhotoStore.importFrom(getApplication(), uri, PhotoStore.LOGO) }
+        if (ok) repo.setLogo(settings.value.logo.copy(hasImage = true, useMainPhoto = false, showImage = true, version = System.currentTimeMillis()))
+    }
+    fun removeLogo() = viewModelScope.launch {
+        withContext(Dispatchers.IO) { PhotoStore.delete(getApplication(), PhotoStore.LOGO) }
+        repo.setLogo(settings.value.logo.copy(hasImage = false, version = System.currentTimeMillis()))
+    }
+
+    /**
+     * Edición privada: si el APK se compiló localmente con -PkbPrivatePhoto / -PkbPrivateLogo, las imágenes vienen
+     * como assets "private/" (nunca versionadas en el repositorio público) y se importan una sola vez al primer inicio.
+     */
+    private suspend fun seedPrivateAssets(s: AppSettings) {
+        val app = getApplication<Application>()
+        val (photoOk, logoOk) = withContext(Dispatchers.IO) {
+            fun asset(n: String) = runCatching { app.assets.open("private/$n").use { it.readBytes() } }.getOrNull()
+            val ph = if (!s.photo.hasPhoto) asset("kb_photo.jpg")?.let { PhotoStore.importBytes(app, it) } ?: false else false
+            val lg = if (!s.logo.hasImage) asset("kb_logo.jpg")?.let { PhotoStore.importBytes(app, it, PhotoStore.LOGO) } ?: false else false
+            ph to lg
+        }
+        val now = System.currentTimeMillis()
+        if (photoOk) repo.setPhoto(s.photo.copy(hasPhoto = true, version = now))
+        if (logoOk) repo.setLogo(s.logo.copy(hasImage = true, version = now))
+        repo.setPrivateSeeded()
+    }
+
+    fun restorePhotoEdits() = setPhoto(settings.value.photo.let {
+        PhotoSettings(mode = it.mode, hasPhoto = it.hasPhoto, version = it.version, overlay = it.overlay, overlayAllScreens = it.overlayAllScreens)
+    })
 
     // ---------- Temas personalizados ----------
     fun customThemes(): List<CustomTheme> = CustomTheme.listFromJson(settings.value.customThemesJson)

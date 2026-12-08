@@ -87,6 +87,12 @@ class AudioDspTest {
         assertEquals(0.5, Equalizer10Band.softClip(0.5), 1e-12)
     }
 
+    @Test fun flatEqPassesLoudPeaksUntouched() {
+        val eq = Equalizer10Band(2, sr)
+        eq.configure(true, FloatArray(10), 0f, 0f)
+        for (v in listOf(0.999, -0.999, 0.97, 0.5, -0.1)) assertEquals(v, eq.processSample(0, v), 0.0)
+    }
+
     @Test fun extremeBoostDoesNotClip() {
         val eq = Equalizer10Band(1, sr)
         eq.configure(true, FloatArray(10) { 12f }, 12f, 12f)

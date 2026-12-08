@@ -8,6 +8,20 @@ plugins {
 // Firma de distribución: solo desde variables de entorno / GitHub Secrets. Nunca en el repo.
 val releaseKeystore: String? = System.getenv("KB_KEYSTORE_PATH")
 
+// ---- Edición privada (solo compilaciones locales) ----
+// -PkbPrivatePhoto=/ruta/foto.jpg y/o -PkbPrivateLogo=/ruta/logo.jpg copian las imágenes a build/ (ignorado por git)
+// como assets "private/". Sin esas propiedades (CI, repositorio público) el APK no contiene ninguna imagen personal.
+val kbPrivateAssets: File? = run {
+    val photo = (project.findProperty("kbPrivatePhoto") as String?)?.let(::File)?.takeIf { it.isFile }
+    val logo = (project.findProperty("kbPrivateLogo") as String?)?.let(::File)?.takeIf { it.isFile }
+    if (photo == null && logo == null) return@run null
+    val root = layout.buildDirectory.dir("generated/kbPrivateAssets").get().asFile
+    val dir = File(root, "private").apply { deleteRecursively(); mkdirs() }
+    photo?.copyTo(File(dir, "kb_photo.jpg"), overwrite = true)
+    logo?.copyTo(File(dir, "kb_logo.jpg"), overwrite = true)
+    root
+}
+
 android {
     namespace = "com.castrolabs.kbmusiquero"
     compileSdk = 35
@@ -16,8 +30,8 @@ android {
         applicationId = "com.castrolabs.kbmusiquero"
         minSdk = 29
         targetSdk = 35
-        versionCode = (System.getenv("KB_VERSION_CODE") ?: "1").toInt()
-        versionName = "0.1.0"
+        versionCode = (System.getenv("KB_VERSION_CODE") ?: "2").toInt()
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
@@ -66,11 +80,14 @@ android {
         xmlReport = true
         htmlReport = true
     }
+    kbPrivateAssets?.let { sourceSets.getByName("main").assets.srcDir(it) }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.all { t ->
             // Foto privada opcional SOLO para capturas locales (nunca se versiona): -PkbPrivatePhoto=/ruta/foto.jpg
             (project.findProperty("kbPrivatePhoto") as String?)?.let { t.systemProperty("kbPrivatePhoto", it) }
+            (project.findProperty("kbPrivateLogo") as String?)?.let { t.systemProperty("kbPrivateLogo", it) }
         }
     }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }

@@ -93,7 +93,7 @@ fun ThemesScreen(vm: MainViewModel, s: AppSettings, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(theme.shell.dark).safeDrawingPadding()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             KbButton3D(Icons.AutoMirrored.Filled.ArrowBack, theme.buttons.colors[4], stringResource(R.string.back), onBack, size = 44.dp)
-            Text("  " + stringResource(R.string.themes), color = theme.shell.light, fontSize = 22.sp, fontFamily = theme.titleFont, modifier = Modifier.weight(1f))
+            Text("  " + stringResource(R.string.themes), color = com.castrolabs.kbmusiquero.theme.Legibility.inkOn(theme.shell.dark.copy(alpha = 1f)), fontSize = 22.sp, fontFamily = com.castrolabs.kbmusiquero.theme.KbFonts.Montserrat, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         }
         Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button({ editing = CustomTheme("mix_" + System.currentTimeMillis() % 1_000_000, "Mi Tema",
@@ -137,7 +137,7 @@ fun ThemeCard(t: ThemeSpec, selected: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(18.dp)).border(if (selected) 4.dp else 0.dp, if (selected) Color(0xFF00E5FF) else Color.Transparent, RoundedCornerShape(18.dp))
             .clickable(onClick = onClick).kbShell(t, LocalQuality.current.coerceAtMost(1)).padding(10.dp),
             verticalArrangement = Arrangement.SpaceBetween) {
-            Text(t.name, style = TextStyle(fontFamily = t.titleFont, fontSize = 15.sp, color = t.shell.ink), maxLines = 1)
+            Text(t.name, style = TextStyle(fontFamily = com.castrolabs.kbmusiquero.theme.KbFonts.Montserrat, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, fontSize = 15.sp, color = com.castrolabs.kbmusiquero.theme.Legibility.logoInk(t).fill), maxLines = 1)
             Box(Modifier.fillMaxWidth().height(34.dp).kbInset(t.display.bg, t.display.frame, 8.dp), contentAlignment = Alignment.Center) {
                 Text("02:45", style = TextStyle(fontFamily = t.display.font, color = t.display.text, fontSize = 18.sp))
             }

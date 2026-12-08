@@ -9,7 +9,8 @@ import kotlin.math.tanh
  * Ecualizador gráfico real de 10 bandas (filtros peaking, Q≈1.41 ~ 1 octava),
  * más control de graves (low-shelf 100 Hz) y agudos (high-shelf 8 kHz).
  * Protección interna contra clipping: pre-atenuación automática según la máxima ganancia positiva
- * y limitador suave por encima de -1 dBFS.
+ * y limitador suave por encima de -0.5 dBFS (solo cuando hay ganancias aplicadas;
+ * con el EQ plano la señal pasa bit a bit, sin coloración).
  */
 class Equalizer10Band(private val channels: Int, private var sampleRate: Int) {
     private val bands = Array(channels) { Array(EqSettings.BANDS) { Biquad() } }
@@ -18,11 +19,15 @@ class Equalizer10Band(private val channels: Int, private var sampleRate: Int) {
     private var preGain = 1.0
     var enabled = true
         private set
+    /** true cuando no hay ninguna ganancia aplicada: la señal pasa intacta (sin limitador). */
+    var flat = true
+        private set
 
     init { configure(true, FloatArray(EqSettings.BANDS), 0f, 0f) }
 
     fun configure(enabled: Boolean, gains: FloatArray, bassDb: Float, trebleDb: Float) {
         this.enabled = enabled
+        this.flat = gains.all { it == 0f } && bassDb == 0f && trebleDb == 0f
         for (ch in 0 until channels) {
             for (b in 0 until EqSettings.BANDS) {
                 val g = gains.getOrElse(b) { 0f }.toDouble()
@@ -53,7 +58,7 @@ class Equalizer10Band(private val channels: Int, private var sampleRate: Int) {
 
     /** Procesa una muestra normalizada [-1,1] del canal [ch]. */
     fun processSample(ch: Int, x: Double): Double {
-        if (!enabled) return x
+        if (!enabled || flat) return x
         var y = x * preGain
         val chain = bands[ch]
         for (i in chain.indices) y = chain[i].process(y)
@@ -72,7 +77,7 @@ class Equalizer10Band(private val channels: Int, private var sampleRate: Int) {
 
     companion object {
         const val Q = 1.41
-        private const val KNEE = 0.89 // ~ -1 dBFS
+        private const val KNEE = 0.944 // ~ -0.5 dBFS
         fun softClip(y: Double): Double {
             val a = abs(y)
             if (a <= KNEE) return y
