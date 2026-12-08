@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.keystore
+*.jks
+keystore.properties
+# Recursos personales privados (fotografía de Pedro) — nunca al repo público
+/private/
+app/src/private/
+app/src/test/snapshots/images/*private*
