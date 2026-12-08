@@ -29,7 +29,8 @@ El repositorio es público: las imágenes personales no se versionan. Opciones:
    ```
    Al primer inicio la app importa esas imágenes a su almacenamiento interno privado. **No distribuir ese APK
    públicamente.** CI nunca pasa estas propiedades.
-3. Ícono privado del lanzador: `-PkbPrivateIcon=/ruta/foreground.png` (PNG cuadrado de capa adaptativa,
+3. Ícono privado del lanzador: `-PkbPrivateIcon=/ruta/foreground.png` (opcional `-PkbPrivateIconBg=#FF090909` para el
+   color de fondo de la capa; PNG cuadrado de capa adaptativa,
    108 dp; el motivo y el texto dentro del círculo central de 72 dp). Reemplaza el ícono solo en ese APK.
 4. Capturas locales: `./gradlew recordPaparazziDebug -PkbPrivatePhoto=... -PkbPrivateLogo=...`; mover el PNG
    `*private*` fuera del repo (está en `.gitignore`).

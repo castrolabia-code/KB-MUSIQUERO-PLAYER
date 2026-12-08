@@ -93,7 +93,6 @@ import com.castrolabs.kbmusiquero.data.EqState
 import com.castrolabs.kbmusiquero.data.PhotoMode
 import com.castrolabs.kbmusiquero.data.UiMode
 import com.castrolabs.kbmusiquero.playback.PlayerUi
-import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.EqFader
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.KbButton3D
@@ -253,7 +252,6 @@ private fun Header(s: AppSettings, nav: PlayerActions) {
         KbButton3D(Icons.Filled.Settings, theme.buttons.colors[0], stringResource(R.string.settings), nav.openSettings, size = 44.dp)
     }
     GraffitiLogo(Modifier.padding(top = 6.dp))
-    EditionLabel(s.edition)
 }
 
 @Composable

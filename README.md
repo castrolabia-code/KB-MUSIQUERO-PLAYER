@@ -16,7 +16,7 @@ agrega ninguna). Ver [RADIO_ARCHITECTURE](RADIO_ARCHITECTURE.md) · [RADIO_STATI
 |---|---|---|
 | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_RadioScreenshotTest_radio_vintage.png) | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_RadioScreenshotTest_radio_digital.png) | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_RadioScreenshotTest_library_memories.png) |
 
-| Yellow Urban (Versión Pedro) | Cyber Night | Comic Beats |
+| Yellow Urban | Cyber Night | Comic Beats |
 |---|---|---|
 | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_ScreenshotTest_player_yellowUrban.png) | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_ScreenshotTest_player_cyberNight.png) | ![](app/src/test/snapshots/images/com.castrolabs.kbmusiquero.screenshots_ScreenshotTest_player_comicBeats.png) |
 

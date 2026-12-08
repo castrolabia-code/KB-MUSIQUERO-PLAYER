@@ -16,7 +16,9 @@ object KbFonts {
     val Orbitron = FontFamily(Font(R.font.orbitron, FontWeight.Bold))
     /** Titular del logotipo: condensada, de alto impacto y muy legible. */
     val Anton = FontFamily(Font(R.font.anton))
-    /** Grafiti (handstyle) para el título KB MUSIQUERO PLAYER. */
+    /** Titular "MUSIQUERO" (Passion One Black, OFL): pesada y condensada, estilo cartel. */
+    val Title = FontFamily(Font(R.font.passion_one_black))
+    /** Grafiti (handstyle): disponible como tipografía del nombre de edición. */
     val Graffiti = FontFamily(Font(R.font.sedgwick_display))
     /** Sans profesional (fuente variable) para títulos de sección y textos de interfaz. */
     @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)

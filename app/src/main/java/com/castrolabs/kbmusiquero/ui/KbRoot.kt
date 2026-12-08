@@ -58,7 +58,6 @@ import com.castrolabs.kbmusiquero.skin.CustomTheme
 import com.castrolabs.kbmusiquero.theme.KbFonts
 import com.castrolabs.kbmusiquero.theme.ThemeResolver
 import com.castrolabs.kbmusiquero.theme.Themes
-import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.PhotoVeil
 import com.castrolabs.kbmusiquero.ui.components.LocalHapticsEnabled
@@ -169,8 +168,9 @@ private fun Splash(s: com.castrolabs.kbmusiquero.data.AppSettings, onDone: () ->
         Column(Modifier.fillMaxWidth(0.88f).scale(shell.value).kbShell(theme, 1).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().height(10.dp).alpha(glow.value).background(theme.display.glow))
             Spacer(Modifier.height(16.dp))
-            Box(Modifier.alpha(logo.value).scale(0.8f + 0.2f * logo.value)) { GraffitiLogo() }
-            Box(Modifier.alpha(logo.value)) { EditionLabel(s.edition) }
+            Box(Modifier.alpha(logo.value).scale(0.8f + 0.2f * logo.value)) {
+                GraffitiLogo(radio = s.radio.mode == com.castrolabs.kbmusiquero.data.PlayMode.RADIO)
+            }
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.by_castro_labs), Modifier.alpha(sig.value), style = TextStyle(fontFamily = KbFonts.Marker, fontSize = 18.sp, color = theme.shell.ink))
         }

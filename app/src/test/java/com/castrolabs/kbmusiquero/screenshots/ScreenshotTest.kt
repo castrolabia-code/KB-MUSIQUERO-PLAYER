@@ -1,8 +1,6 @@
 package com.castrolabs.kbmusiquero.screenshots
 
-import com.castrolabs.kbmusiquero.data.EditionStyle
 import com.castrolabs.kbmusiquero.ui.components.kbShell
-import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.PhotoVeil
 import android.graphics.BitmapFactory
@@ -115,7 +113,7 @@ class ScreenshotTest {
         }
     }
 
-    /** Título grafiti "KB MUSIQUERO PLAYER" + nombre de edición en los 20 temas: verificación visual de legibilidad. */
+    /** Título "KB MUSIQUERO PLAYER" y "KB MUSIQUERO RADIO" en los 20 temas: verificación visual de legibilidad. */
     @Test fun logos_all20() {
         paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(screenHeight = 3100, softButtons = false))
         paparazzi.snapshot {
@@ -126,7 +124,7 @@ class ScreenshotTest {
                             CompositionLocalProvider(LocalKbTheme provides t) {
                                 Column(Modifier.weight(1f).padding(4.dp).kbShell(t, 1).padding(10.dp)) {
                                     GraffitiLogo()
-                                    EditionLabel(EditionStyle())
+                                    GraffitiLogo(radio = true)
                                 }
                             }
                         }

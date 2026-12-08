@@ -1,5 +1,9 @@
 # PROGRESS — checkpoints
 
+## Checkpoint 5 — 2026-12-08 (v0.3.1)
+- Título compacto KB MUSIQUERO PLAYER / RADIO (Passion One Black + Montserrat), sin cartel de edición.
+- Ícono del lanzador con la ilustración del propietario solo en APK privado (`-PkbPrivateIcon`, `-PkbPrivateIconBg`).
+
 ## Checkpoint 4 — 2026-12-08 (v0.3.0: RADIO)
 - Fases 0–12 de la expansión RADIO + selector PLAYER/RADIO implementadas en el proyecto existente (sin app aparte).
 - Verificado: `testDebugUnitTest` 105 pruebas 0 fallos (34 nuevas de radio + 15 capturas de radio), `lintDebug` 0

@@ -27,6 +27,8 @@ val kbPrivateAssets: File? = run {
 // mipmap/ic_launcher solo en ese APK; el repositorio público conserva el ícono vectorial original.
 val kbPrivateIconRes: File? = run {
     val fg = (project.findProperty("kbPrivateIcon") as String?)?.let(::File)?.takeIf { it.isFile } ?: return@run null
+    // Color de fondo de la capa adaptativa: -PkbPrivateIconBg=#FF090909 (por defecto amarillo Yellow Urban)
+    val bg = (project.findProperty("kbPrivateIconBg") as String?)?.takeIf { Regex("^#[0-9A-Fa-f]{8}$").matches(it) } ?: "#FFFFD21F"
     val root = layout.buildDirectory.dir("generated/kbPrivateIconRes").get().asFile.apply { deleteRecursively() }
     fg.copyTo(File(root, "drawable-nodpi/kb_private_icon_fg.png"), overwrite = true)
     File(root, "mipmap-anydpi-v26").mkdirs()
@@ -40,7 +42,7 @@ val kbPrivateIconRes: File? = run {
 """)
     File(root, "values").mkdirs()
     File(root, "values/kb_private_icon.xml").writeText(
-        "<resources>\n    <color name=\"kb_private_icon_bg\">#FFFFD21F</color>\n</resources>\n")
+        "<resources>\n    <color name=\"kb_private_icon_bg\">$bg</color>\n</resources>\n")
     root
 }
 
@@ -52,8 +54,8 @@ android {
         applicationId = "com.castrolabs.kbmusiquero"
         minSdk = 29
         targetSdk = 35
-        versionCode = (System.getenv("KB_VERSION_CODE") ?: "4").toInt()
-        versionName = "0.3.0"
+        versionCode = (System.getenv("KB_VERSION_CODE") ?: "5").toInt()
+        versionName = "0.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

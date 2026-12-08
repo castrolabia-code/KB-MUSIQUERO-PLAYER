@@ -42,9 +42,9 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 32 | Zoom, posición, rotación, brillo, contraste, saturación, opacidades, desenfoque | Implementada | PhotoFrame, photoColorFilter | — | Desenfoque usa `Modifier.blur` (efectivo en Android 12+; en 10–11 no se aplica) |
 | 33 | 10 filtros artísticos locales | Probada automáticamente | photo/PhotoFilters.kt | allPhotoFiltersRunAndKeepSize | No es IA generativa |
 | 34 | Decodificación acotada / almacenamiento privado | Implementada | photo/PhotoStore.kt | — | — |
-| 35 | Nombre de edición editable (fuente, tamaño, color, alineación, posición, sombra, contorno, multicolor) | Implementada | EditionLabel, SettingsScreen | Captura | — |
+| 35 | Nombre de edición editable | Retirada a pedido del propietario (v0.3.1) | — | — | El dato guardado se conserva pero no se muestra |
 | 36 | Firma "By Castro Labs" fija | Implementada | Signature | Capturas | No se puede ocultar desde la app |
-| 37 | Título grafiti "KB MUSIQUERO PLAYER" + ícono con etiqueta "MUSIQUERO" | Implementada | GraffitiLogo, GraffitiWord, AndroidManifest (launcher_name) | Captura logos_all20 (20 temas); colores automáticos probados por MiscTest | Legibilidad en pantalla real pendiente |
+| 37 | Título "KB MUSIQUERO PLAYER" / "KB MUSIQUERO RADIO" según el modo + ícono con etiqueta "MUSIQUERO" | Implementada | GraffitiLogo, PosterWord, AndroidManifest (launcher_name) | Captura logos_all20 (20 temas, ambos modos) | Legibilidad en pantalla real pendiente |
 | 37b | Velo fotográfico (foto como transparencia sobre toda la app) | Implementada | PhotoVeil, KbRoot | Captura privada local | Visibilidad real en teléfono pendiente |
 | 38 | Splash de encendido (desactivable, respeta reducción de movimiento) | Implementada | KbRoot.Splash | — | — |
 | 39 | Biblioteca MediaStore (canciones/artistas/álbumes/géneros/años/carpetas/favoritos/recientes) | Implementada | library/LibraryRepository.kt, LibraryScreen | libraryFilterAndSort, libraryScales25k (búsqueda < 2 s en 25k) | Sin índice Room propio aún; carga en memoria proyección mínima |

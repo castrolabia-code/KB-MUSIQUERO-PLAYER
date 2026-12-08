@@ -25,7 +25,6 @@ Toca para cambiar, desliza para elegir, mantén para pantalla completa. Ajustes 
   EQ, playlist y logo de distintos temas, con colores propios. Exporta/importa `.kbskin`.
 - **Configuración → Fotografía**: elige tu foto; por defecto se ve como transparencia sobre toda la app (intensidad,
   zona y desvanecido ajustables). En "Ubicación en el reproductor" puedes además ponerla en el recuadro o de fondo.
-- **Configuración → Nombre de edición**: cambia "Versión Pedro" por el nombre que quieras, con tipografía y estilo.
 
 ## Playlists
 Botón de playlists (junto a la cola): guarda la cola actual como playlist, reprodúcela o agrégala a la cola,

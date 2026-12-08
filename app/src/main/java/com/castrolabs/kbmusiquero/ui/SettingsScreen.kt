@@ -84,35 +84,13 @@ fun SettingsScreen(vm: MainViewModel, s: AppSettings, onBack: () -> Unit) {
                     UiMode.CAR to stringResource(R.string.mode_car)), s.uiMode) { vm.setGeneral(s.copy(uiMode = it)) }
                 SwitchRow(stringResource(R.string.time_remaining), s.showRemaining) { vm.setGeneral(s.copy(showRemaining = it)) }
             }
-            // ---- Nombre de edición ----
-            Section(stringResource(R.string.edition), subtitle = s.edition.text) {
-                val e = s.edition
-                Box(Modifier.fillMaxWidth().height(64.dp).kbShell(theme, 1).padding(8.dp), contentAlignment = Alignment.Center) { EditionLabel(e) }
-                EditionTextField(e.text) { t -> vm.setEdition(vm.settings.value.edition.copy(text = t)) }
-                SubGroup(stringResource(R.string.edition_font_group)) {
-                    ChoiceRow(KbFonts.EDITION.mapIndexed { i, f -> i to f.first }, e.fontIndex) { vm.setEdition(e.copy(fontIndex = it)) }
-                    LabeledSlider(stringResource(R.string.size), e.sizeSp, 12f..40f, { vm.setEdition(e.copy(sizeSp = it)) }) { "%.0f sp".format(it) }
-                }
-                SubGroup(stringResource(R.string.edition_color_group)) {
-                    ColorRow(e.color, allowAuto = true) { vm.setEdition(e.copy(color = it)) }
-                    SwitchRow(stringResource(R.string.shadow), e.shadow) { vm.setEdition(e.copy(shadow = it)) }
-                    SwitchRow(stringResource(R.string.outline), e.outline) { vm.setEdition(e.copy(outline = it)) }
-                    SwitchRow(stringResource(R.string.rainbow), e.rainbow) { vm.setEdition(e.copy(rainbow = it)) }
-                }
-                SubGroup(stringResource(R.string.edition_pos_group)) {
-                    ChoiceRow(listOf(TextAlignOpt.START to "◧", TextAlignOpt.CENTER to "▣", TextAlignOpt.END to "◨"), e.align) { vm.setEdition(e.copy(align = it)) }
-                    LabeledSlider(stringResource(R.string.offset_x), e.offsetX, -60f..60f, { vm.setEdition(e.copy(offsetX = it)) }) { "%.0f".format(it) }
-                    LabeledSlider(stringResource(R.string.offset_y), e.offsetY, -20f..20f, { vm.setEdition(e.copy(offsetY = it)) }) { "%.0f".format(it) }
-                }
-                TextButton({ vm.setEdition(com.castrolabs.kbmusiquero.data.EditionStyle()) }) { Text(stringResource(R.string.reset_section)) }
-            }
             // ---- Fotografía ----
             Section(stringResource(R.string.photo), subtitle = if (s.photo.hasPhoto) null else stringResource(R.string.photo_hint)) {
                 val p = s.photo
                 val bmp = photoBmp
                 if (bmp != null && p.hasPhoto) {
                     Box(Modifier.fillMaxWidth().height(150.dp).kbShell(theme, 1).padding(10.dp)) {
-                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) { GraffitiLogo(maxSp = 36f); EditionLabel(s.edition) }
+                        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) { GraffitiLogo(maxSp = 30f) }
                         if (p.overlay) PhotoVeil(bmp, p)
                     }
                 } else Text(stringResource(R.string.photo_hint), color = pl.text, fontSize = 13.sp)

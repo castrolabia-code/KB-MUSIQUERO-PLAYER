@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1] — 2026-12-08 (pedido del propietario)
+### Cambiado
+- Título más chico y en una sola línea: **KB MUSIQUERO PLAYER** en modo reproductor y **KB MUSIQUERO RADIO** en modo
+  radio (también en el encendido). "MUSIQUERO" en Passion One Black (OFL) con relleno blanco, delineado negro y
+  sombra roja, como el cartel del ícono; "KB" y "PLAYER"/"RADIO" en Montserrat ExtraBold.
+- Se quita el cartel del nombre de edición ("Versión Pedro") de las pantallas y su sección de Configuración.
+- Ícono privado del lanzador: nueva opción `-PkbPrivateIconBg` (color de fondo de la capa adaptativa). El ícono con
+  la ilustración personal se genera solo en el APK privado; el repositorio público no la contiene.
+
 ## [0.3.0] — 2026-12-08 — RADIO
 ### Agregado
 - **Modo RADIO integrado** en el mismo reproductor (mismo ExoPlayer/MediaSession: nunca suenan dos cosas a la vez).

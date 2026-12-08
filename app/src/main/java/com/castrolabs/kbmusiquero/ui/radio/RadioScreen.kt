@@ -119,7 +119,6 @@ import com.castrolabs.kbmusiquero.radio.Station
 import com.castrolabs.kbmusiquero.theme.ThemeSpec
 import com.castrolabs.kbmusiquero.ui.EqPanel
 import com.castrolabs.kbmusiquero.ui.PlayerCallbacks
-import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.KbButton3D
 import com.castrolabs.kbmusiquero.ui.components.LocalKbTheme
@@ -269,8 +268,7 @@ private fun RadioHeader(v: RadioView, cb: RadioCallbacks, compactLogo: Boolean =
         Spacer(Modifier.weight(1f))
         KbButton3D(Icons.Filled.Settings, theme.buttons.colors[0], stringResource(R.string.r_settings), cb.openSettings, size = 44.dp)
     }
-    GraffitiLogo(Modifier.padding(top = 6.dp), maxSp = if (compactLogo) 44f else 64f)
-    EditionLabel(v.s.edition)
+    GraffitiLogo(Modifier.padding(top = 6.dp), maxSp = if (compactLogo) 32f else 40f, radio = true)
 }
 
 // --------------------------------------------------------------------------------------------- Receptor
