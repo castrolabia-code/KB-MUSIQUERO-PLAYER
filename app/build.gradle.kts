@@ -22,6 +22,28 @@ val kbPrivateAssets: File? = run {
     root
 }
 
+// Ícono privado del lanzador (solo compilaciones locales): -PkbPrivateIcon=/ruta/foreground.png (PNG cuadrado,
+// capa adaptativa de 108 dp con el motivo dentro de la zona segura). Se genera en build/ y reemplaza
+// mipmap/ic_launcher solo en ese APK; el repositorio público conserva el ícono vectorial original.
+val kbPrivateIconRes: File? = run {
+    val fg = (project.findProperty("kbPrivateIcon") as String?)?.let(::File)?.takeIf { it.isFile } ?: return@run null
+    val root = layout.buildDirectory.dir("generated/kbPrivateIconRes").get().asFile.apply { deleteRecursively() }
+    fg.copyTo(File(root, "drawable-nodpi/kb_private_icon_fg.png"), overwrite = true)
+    File(root, "mipmap-anydpi-v26").mkdirs()
+    File(root, "mipmap-anydpi-v26/ic_launcher.xml").writeText(
+        """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/kb_private_icon_bg" />
+    <foreground android:drawable="@drawable/kb_private_icon_fg" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
+""")
+    File(root, "values").mkdirs()
+    File(root, "values/kb_private_icon.xml").writeText(
+        "<resources>\n    <color name=\"kb_private_icon_bg\">#FFFFD21F</color>\n</resources>\n")
+    root
+}
+
 android {
     namespace = "com.castrolabs.kbmusiquero"
     compileSdk = 35
@@ -81,6 +103,8 @@ android {
         htmlReport = true
     }
     kbPrivateAssets?.let { sourceSets.getByName("main").assets.srcDir(it) }
+    // debug/release tienen prioridad sobre main: así el ícono privado reemplaza al público sin conflicto
+    kbPrivateIconRes?.let { dir -> listOf("debug", "release").forEach { sourceSets.getByName(it).res.srcDir(dir) } }
 
     testOptions {
         unitTests.isReturnDefaultValues = true
