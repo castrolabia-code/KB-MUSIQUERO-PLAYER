@@ -22,6 +22,7 @@
 | Orbitron | Matt McInerney | SIL OFL 1.1 |
 | Anton | Vernon Adams / The Anton Project Authors | SIL OFL 1.1 |
 | Montserrat | Julieta Ulanovsky et al. | SIL OFL 1.1 |
+| Sedgwick Ave Display | Kevin Burke / The Sedgwick Ave Project Authors | SIL OFL 1.1 |
 
 ## Recursos gráficos
 Logotipo, icono, texturas de materiales, botones y visualizadores: originales de Castro Labs, generados por

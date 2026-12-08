@@ -44,7 +44,7 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 34 | Decodificación acotada / almacenamiento privado | Implementada | photo/PhotoStore.kt | — | — |
 | 35 | Nombre de edición editable (fuente, tamaño, color, alineación, posición, sombra, contorno, multicolor) | Implementada | EditionLabel, SettingsScreen | Captura | — |
 | 36 | Firma "By Castro Labs" fija | Implementada | Signature | Capturas | No se puede ocultar desde la app |
-| 37 | Logotipo "MUSIQUERO" con emblema de imagen + icono adaptativo | Probada automáticamente | GraffitiLogo, LogoBadge, Legibility | MiscTest.logoIsReadableOnAllThemes + captura logos_all20 | Contraste WCAG verificado en 20 temas; legibilidad en pantalla real pendiente |
+| 37 | Título grafiti "KB MUSIQUERO PLAYER" + ícono con etiqueta "MUSIQUERO" | Implementada | GraffitiLogo, GraffitiWord, AndroidManifest (launcher_name) | Captura logos_all20 (20 temas); colores automáticos probados por MiscTest | Legibilidad en pantalla real pendiente |
 | 37b | Velo fotográfico (foto como transparencia sobre toda la app) | Implementada | PhotoVeil, KbRoot | Captura privada local | Visibilidad real en teléfono pendiente |
 | 38 | Splash de encendido (desactivable, respeta reducción de movimiento) | Implementada | KbRoot.Splash | — | — |
 | 39 | Biblioteca MediaStore (canciones/artistas/álbumes/géneros/años/carpetas/favoritos/recientes) | Implementada | library/LibraryRepository.kt, LibraryScreen | libraryFilterAndSort, libraryScales25k (búsqueda < 2 s en 25k) | Sin índice Room propio aún; carga en memoria proyección mínima |
@@ -66,13 +66,13 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 55 | Chromecast | Pendiente | — | — | Requiere Google Cast SDK (servicios propietarios) |
 | 56 | Editor de metadatos y portadas | Pendiente | — | — | Fase 8 |
 | 57 | Detector de duplicados | Pendiente | — | — | Fase 8 |
-| 58 | Playlists manuales guardadas, inteligentes, M3U/M3U8/PLS | Pendiente | — | — | Fase 8 (la cola actual sí persiste) |
+| 58 | Playlists manuales guardadas + import/export M3U/M3U8 | Probada automáticamente (lógica) | playlist/Playlists.kt, PlaylistRepository, PlaylistsScreen | PlaylistTest (6 pruebas: JSON, M3U ida y vuelta, rutas, BOM/CRLF, ambigüedad) | Inteligentes, PLS y arrastrar para reordenar: pendientes. Uso en teléfono pendiente |
 | 59 | Historial y estadísticas | Pendiente | — | — | Fase 8 |
 | 60 | Copias de seguridad `.kbbackup` | Pendiente | — | — | Fase 12 |
 | 61 | Exclusión de carpetas / carpetas SAF en biblioteca / escaneo cancelable | Pendiente | — | — | Fase 3b (Room) |
 
 ## Progreso calculado
-- Total: 62 funciones (v0.1.1 agrega 37b). Probadas automáticamente: 14. Implementadas (sin prueba automática de comportamiento): 34.
-  Pendientes: 14. Probadas físicamente: 0.
-- **Verificado automáticamente: 14/62 = 23 %. Implementado (incluye verificado): 48/62 = 77 %.**
+- Total: 62 funciones (v0.1.1 agrega 37b). Probadas automáticamente: 14. Implementadas (sin prueba automática de comportamiento): 35.
+  Pendientes: 13. Probadas físicamente: 0.
+- **Verificado automáticamente: 14/62 = 23 %. Implementado (incluye verificado): 49/62 = 79 %.**
   Ningún criterio de aceptación de fase que exija pruebas físicas está cumplido aún.

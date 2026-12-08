@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0] — 2026-12-08
+### Cambiado (pedido del propietario)
+- Ícono del lanzador: el nombre bajo el ícono es **MUSIQUERO**; la app sigue llamándose KB MUSIQUERO PLAYER.
+- Título **KB MUSIQUERO PLAYER** en letra grafiti (Sedgwick Ave Display, OFL): "MUSIQUERO" grande y "KB"/"PLAYER"
+  como tags, extrusión 3D con sombra, contorno exterior claro, delineado oscuro y relleno multicolor con brillo.
+- Se quita la cara del cuerpo de la app: sin emblema con foto en el logo y el recuadro muestra portadas por
+  defecto (la foto se ve como velo/transparencia). El recuadro con foto sigue disponible si se elige.
+### Agregado (Fase 8, parte 1)
+- Playlists guardadas: guardar la cola, reproducir, agregar a la cola, renombrar, quitar canciones, eliminar
+  (con confirmación; nunca borra archivos), "Agregar a playlist" desde la biblioteca.
+- Importar M3U/M3U8 (UTF-8, BOM, CRLF, rutas Windows/relativas resueltas contra la biblioteca; nombres ambiguos y
+  http:// sin cifrar se informan como no encontrados) y exportar M3U8.
+
 ## [0.1.1] — 2026-12-08 (correcciones pedidas por el propietario)
 ### Cambiado
 - Volumen inicial del reproductor al **50 %** (antes 100 %); se guarda aparte de la cola.

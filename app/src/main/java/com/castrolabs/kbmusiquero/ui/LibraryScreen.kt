@@ -183,6 +183,10 @@ private fun SongList(vm: MainViewModel, songs: List<Song>, favs: Set<String>) {
                         DropdownMenuItem({ Text(stringResource(R.string.play_now)) }, { vm.player.playNow(listOf(song.toMediaItem())); menu = false })
                         DropdownMenuItem({ Text(stringResource(R.string.play_next)) }, { vm.player.playNext(listOf(song.toMediaItem())); menu = false })
                         DropdownMenuItem({ Text(stringResource(R.string.add_to_queue)) }, { vm.player.addToEnd(listOf(song.toMediaItem())); menu = false })
+                        val pls by vm.playlists.all.collectAsState()
+                        pls.forEach { p ->
+                            DropdownMenuItem({ Text(stringResource(R.string.pl_add_to, p.name), maxLines = 1) }, { vm.addSongsToPlaylist(p.id, listOf(song)); menu = false })
+                        }
                     }
                 }
             }

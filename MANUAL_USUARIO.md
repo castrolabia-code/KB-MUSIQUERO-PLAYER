@@ -23,8 +23,14 @@ Toca para cambiar, desliza para elegir, mantén para pantalla completa. Ajustes 
 ## Personalización
 - **Editor visual** (paleta violeta): 20 temas; "Nuevo tema personalizado" mezcla carcasa, botones, pantalla, sliders,
   EQ, playlist y logo de distintos temas, con colores propios. Exporta/importa `.kbskin`.
-- **Configuración → Fotografía**: elige tu foto, modo (recuadro, fondo, ambos, portada), filtros y ajustes.
+- **Configuración → Fotografía**: elige tu foto; por defecto se ve como transparencia sobre toda la app (intensidad,
+  zona y desvanecido ajustables). En "Ubicación en el reproductor" puedes además ponerla en el recuadro o de fondo.
 - **Configuración → Nombre de edición**: cambia "Versión Pedro" por el nombre que quieras, con tipografía y estilo.
+
+## Playlists
+Botón de playlists (junto a la cola): guarda la cola actual como playlist, reprodúcela o agrégala a la cola,
+renómbrala, expórtala como M3U8 o importa un M3U. Desde la biblioteca: menú ⋮ → "Agregar a «playlist»".
+Eliminar una playlist nunca borra canciones.
 
 ## Modos
 Completo, Compacto y Automóvil (botones grandes; no manipules el teléfono al conducir). En horizontal/tablet la

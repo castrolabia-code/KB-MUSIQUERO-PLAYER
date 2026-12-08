@@ -34,7 +34,7 @@ class SettingsRepository(private val context: Context) {
         val edAlign = stringPreferencesKey("ed_align"); val edX = floatPreferencesKey("ed_x"); val edY = floatPreferencesKey("ed_y")
         val edShadow = booleanPreferencesKey("ed_shadow"); val edOutline = booleanPreferencesKey("ed_outline")
         val edRainbow = booleanPreferencesKey("ed_rainbow")
-        val phMode = stringPreferencesKey("ph_mode"); val phHas = booleanPreferencesKey("ph_has"); val phVer = longPreferencesKey("ph_ver")
+        val phMode = stringPreferencesKey("v2_ph_mode"); val phHas = booleanPreferencesKey("ph_has"); val phVer = longPreferencesKey("ph_ver")
         val phZoom = floatPreferencesKey("ph_zoom"); val phX = floatPreferencesKey("ph_x"); val phY = floatPreferencesKey("ph_y")
         val phRot = floatPreferencesKey("ph_rot"); val phBri = floatPreferencesKey("ph_bri"); val phCon = floatPreferencesKey("ph_con")
         val phSat = floatPreferencesKey("ph_sat"); val phOp = floatPreferencesKey("ph_op"); val shellOp = floatPreferencesKey("shell_op")

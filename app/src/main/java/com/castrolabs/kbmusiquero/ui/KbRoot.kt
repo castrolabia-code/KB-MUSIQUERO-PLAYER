@@ -54,10 +54,7 @@ import com.castrolabs.kbmusiquero.theme.ThemeResolver
 import com.castrolabs.kbmusiquero.theme.Themes
 import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
-import com.castrolabs.kbmusiquero.ui.components.LocalLogoImage
-import com.castrolabs.kbmusiquero.ui.components.LocalLogoSettings
 import com.castrolabs.kbmusiquero.ui.components.PhotoVeil
-import androidx.compose.ui.graphics.asImageBitmap
 import com.castrolabs.kbmusiquero.ui.components.LocalHapticsEnabled
 import com.castrolabs.kbmusiquero.ui.components.LocalKbTheme
 import com.castrolabs.kbmusiquero.ui.components.LocalQuality
@@ -66,7 +63,7 @@ import com.castrolabs.kbmusiquero.R
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 
-enum class Screen { PLAYER, LIBRARY, SETTINGS, THEMES, VISUALIZER }
+enum class Screen { PLAYER, LIBRARY, SETTINGS, THEMES, VISUALIZER, PLAYLISTS }
 
 @Composable
 fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
@@ -74,7 +71,6 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
     val s by vm.settings.collectAsState()
     val ui by vm.player.ui.collectAsState()
     val photo by vm.photo.collectAsState()
-    val logoBmp by vm.logo.collectAsState()
     val toast by vm.toast.collectAsState()
     val ctx = LocalContext.current
     val reducedMotion = remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
@@ -98,11 +94,7 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
     val scheme = if (theme.dark) darkColorScheme(primary = theme.buttons.colors[1], secondary = theme.shell.accent)
                  else lightColorScheme(primary = theme.shell.dark, secondary = theme.shell.accent)
     MaterialTheme(colorScheme = scheme) {
-        val logoImg = remember(logoBmp, photo, s.logo.useMainPhoto) {
-            (if (s.logo.useMainPhoto) photo else logoBmp)?.asImageBitmap()
-        }
-        CompositionLocalProvider(LocalKbTheme provides theme, LocalQuality provides quality, LocalHapticsEnabled provides s.haptics,
-            LocalLogoImage provides logoImg, LocalLogoSettings provides s.logo) {
+        CompositionLocalProvider(LocalKbTheme provides theme, LocalQuality provides quality, LocalHapticsEnabled provides s.haptics) {
             Box(Modifier.fillMaxSize().background(theme.shell.dark)) {
                 if (!s.loaded) return@Box
                 if (!splashDone && s.splash && !reducedMotion) {
@@ -113,6 +105,7 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
                         openFiles = { openFiles.launch(arrayOf("audio/*", "application/ogg")) },
                         openLibrary = { screen = Screen.LIBRARY }, openSettings = { screen = Screen.SETTINGS },
                         openThemes = { screen = Screen.THEMES }, openVisualizer = { screen = Screen.VISUALIZER },
+                        openPlaylists = { screen = Screen.PLAYLISTS },
                     )
                     AnimatedContent(screen, transitionSpec = { fadeIn(tween(if (reducedMotion) 0 else 180)) togetherWith fadeOut(tween(if (reducedMotion) 0 else 120)) }, label = "nav") { sc ->
                         when (sc) {
@@ -121,6 +114,7 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
                             Screen.SETTINGS -> SettingsScreen(vm, s, onBack = { screen = Screen.PLAYER })
                             Screen.THEMES -> ThemesScreen(vm, s, onBack = { screen = Screen.PLAYER })
                             Screen.VISUALIZER -> VisualizerScreen(vm, s, ui, onBack = { screen = Screen.PLAYER })
+                            Screen.PLAYLISTS -> PlaylistsScreen(vm, onBack = { screen = Screen.PLAYER })
                         }
                     }
                     val veil = photo

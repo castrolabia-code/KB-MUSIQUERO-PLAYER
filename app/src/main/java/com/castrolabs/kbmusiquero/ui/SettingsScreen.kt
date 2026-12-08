@@ -68,7 +68,6 @@ fun SettingsScreen(vm: MainViewModel, s: AppSettings, onBack: () -> Unit) {
     val pl = theme.playlist
     var confirmReset by remember { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::pickPhoto) }
-    val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(vm::pickLogo) }
     val photoBmp by vm.photo.collectAsState()
 
     Column(Modifier.fillMaxSize().background(theme.shell.dark).safeDrawingPadding()) {
@@ -84,22 +83,6 @@ fun SettingsScreen(vm: MainViewModel, s: AppSettings, onBack: () -> Unit) {
                 ChoiceRow(listOf(UiMode.FULL to stringResource(R.string.mode_full), UiMode.COMPACT to stringResource(R.string.mode_compact),
                     UiMode.CAR to stringResource(R.string.mode_car)), s.uiMode) { vm.setGeneral(s.copy(uiMode = it)) }
                 SwitchRow(stringResource(R.string.time_remaining), s.showRemaining) { vm.setGeneral(s.copy(showRemaining = it)) }
-            }
-            // ---- Logotipo ----
-            Section(stringResource(R.string.logo), subtitle = "MUSIQUERO") {
-                val l = s.logo
-                Box(Modifier.fillMaxWidth().kbShell(theme, 1).padding(12.dp), contentAlignment = Alignment.Center) { GraffitiLogo(maxSp = 48f) }
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(stringResource(R.string.logo_pick)) }
-                    if (l.hasImage) OutlinedButton({ vm.removeLogo() }) { Text(stringResource(R.string.logo_remove)) }
-                }
-                if (s.photo.hasPhoto) SwitchRow(stringResource(R.string.logo_use_photo), l.useMainPhoto) { vm.setLogo(l.copy(useMainPhoto = it)) }
-                SwitchRow(stringResource(R.string.logo_show), l.showImage) { vm.setLogo(l.copy(showImage = it)) }
-                if (l.showImage && (l.hasImage || l.useMainPhoto)) {
-                    LabeledSlider(stringResource(R.string.zoom), l.zoom, 1f..2.5f, { vm.setLogo(l.copy(zoom = it)) })
-                    LabeledSlider(stringResource(R.string.logo_framing), l.offsetY, -1f..1f, { vm.setLogo(l.copy(offsetY = it)) })
-                }
-                Text(stringResource(R.string.logo_note), color = pl.dim, fontSize = 11.sp)
             }
             // ---- Nombre de edición ----
             Section(stringResource(R.string.edition), subtitle = s.edition.text) {

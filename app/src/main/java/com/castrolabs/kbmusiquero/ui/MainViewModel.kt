@@ -19,6 +19,11 @@ import com.castrolabs.kbmusiquero.library.LibraryRepository
 import com.castrolabs.kbmusiquero.library.Song
 import com.castrolabs.kbmusiquero.photo.PhotoFilters
 import com.castrolabs.kbmusiquero.photo.PhotoStore
+import com.castrolabs.kbmusiquero.playlist.LibraryPathIndex
+import com.castrolabs.kbmusiquero.playlist.M3u
+import com.castrolabs.kbmusiquero.playlist.PlEntry
+import com.castrolabs.kbmusiquero.playlist.PlaylistRepository
+import com.castrolabs.kbmusiquero.playlist.SavedPlaylist
 import com.castrolabs.kbmusiquero.playback.PlayerConnection
 import com.castrolabs.kbmusiquero.playback.QueueCodec
 import com.castrolabs.kbmusiquero.skin.CustomTheme
@@ -39,6 +44,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as KbApp).settings
     val player = PlayerConnection(app)
     val library = LibraryRepository(app)
+    val playlists = PlaylistRepository(app)
 
     val settings: StateFlow<AppSettings> = repo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
@@ -65,6 +71,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         player.connect()
+        viewModelScope.launch { playlists.load() }
         viewModelScope.launch {
             settings.collect { s ->
                 if (!s.loaded) return@collect
@@ -100,6 +107,66 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _songs.value = runCatching { library.loadSongs() }.getOrDefault(emptyList())
             _scanning.value = false
         }
+    }
+
+    // ---------- Playlists guardadas / M3U ----------
+    private fun queueEntries(): List<PlEntry> {
+        val c = player.controller ?: return emptyList()
+        return (0 until c.mediaItemCount).map { i ->
+            val m = c.getMediaItemAt(i)
+            val uri = m.localConfiguration?.uri?.toString() ?: m.requestMetadata.mediaUri?.toString() ?: m.mediaId
+            PlEntry(uri, m.mediaMetadata.title?.toString() ?: uri.substringAfterLast('/'), m.mediaMetadata.artist?.toString(),
+                m.mediaMetadata.albumTitle?.toString())
+        }
+    }
+
+    fun queueIsEmpty() = (player.controller?.mediaItemCount ?: 0) == 0
+
+    fun saveQueueAsPlaylist(name: String) = viewModelScope.launch {
+        val e = queueEntries()
+        if (e.isEmpty()) return@launch
+        playlists.create(name, e); toast(getApplication<Application>().getString(com.castrolabs.kbmusiquero.R.string.pl_saved, e.size))
+    }
+
+    private fun PlEntry.toItem() = QueueCodec.item(uri, title, artist, album)
+
+    fun playPlaylist(p: SavedPlaylist, start: Int = 0) { if (p.entries.isNotEmpty()) player.playNow(p.entries.map { it.toItem() }, start) }
+    fun enqueuePlaylist(p: SavedPlaylist) { if (p.entries.isNotEmpty()) player.addToEnd(p.entries.map { it.toItem() }) }
+    fun renamePlaylist(id: String, name: String) = viewModelScope.launch { playlists.rename(id, name) }
+    fun deletePlaylist(id: String) = viewModelScope.launch { playlists.delete(id) }
+    fun removeFromPlaylist(id: String, index: Int) = viewModelScope.launch { playlists.removeEntry(id, index) }
+    fun addSongsToPlaylist(id: String, songs: List<Song>) = viewModelScope.launch {
+        playlists.append(id, songs.map { PlEntry(it.uri, it.title, it.artist.ifBlank { null }, it.album.ifBlank { null }, it.durationMs) })
+    }
+
+    /** Importa un M3U/M3U8. Devuelve el mensaje para el usuario (cuántas se importaron y cuántas no se encontraron). */
+    suspend fun importM3u(uri: Uri): String {
+        val app = getApplication<Application>()
+        val text = withContext(Dispatchers.IO) {
+            runCatching {
+                app.contentResolver.openInputStream(uri)?.use { ins ->
+                    val bytes = ins.readNBytesCompat(M3u.MAX_BYTES + 1)
+                    if (bytes.size > M3u.MAX_BYTES) null else bytes.toString(Charsets.UTF_8)
+                }
+            }.getOrNull()
+        } ?: return app.getString(com.castrolabs.kbmusiquero.R.string.pl_import_error)
+        val songs = _songs.value ?: runCatching { library.loadSongs() }.getOrDefault(emptyList()).also { _songs.value = it }
+        val index = withContext(Dispatchers.Default) {
+            LibraryPathIndex(songs.map { Triple(it.folder, it.fileName, PlEntry(it.uri, it.title, it.artist.ifBlank { null }, it.album.ifBlank { null }, it.durationMs)) })
+        }
+        val parsed = withContext(Dispatchers.Default) { M3u.parse(text) { path -> index.find(path) } }
+        if (parsed.entries.isEmpty()) return app.getString(com.castrolabs.kbmusiquero.R.string.pl_import_none, parsed.unresolved.size)
+        val name = parsed.name ?: library.displayName(uri)?.substringBeforeLast('.') ?: "M3U"
+        playlists.create(name, parsed.entries)
+        return app.getString(com.castrolabs.kbmusiquero.R.string.pl_import_done, parsed.entries.size, parsed.unresolved.size)
+    }
+
+    fun exportM3u(p: SavedPlaylist, target: Uri) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        val ok = withContext(Dispatchers.IO) {
+            runCatching { app.contentResolver.openOutputStream(target, "wt")?.use { it.write(M3u.write(p.name, p.entries).toByteArray()) } != null }.getOrDefault(false)
+        }
+        toast(app.getString(if (ok) com.castrolabs.kbmusiquero.R.string.pl_exported else com.castrolabs.kbmusiquero.R.string.pl_export_error))
     }
 
     fun openDocuments(uris: List<Uri>, append: Boolean = true) {
@@ -159,7 +226,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val ok = withContext(Dispatchers.IO) { PhotoStore.importFrom(getApplication(), uri) }
         if (ok) { original = null; val p = settings.value.photo
             repo.setPhoto(p.copy(hasPhoto = true, overlay = true, version = System.currentTimeMillis(),
-                mode = if (p.mode == com.castrolabs.kbmusiquero.data.PhotoMode.OFF) com.castrolabs.kbmusiquero.data.PhotoMode.FRAME else p.mode)) }
+                mode = p.mode)) }
     }
     fun removePhoto() = viewModelScope.launch {
         withContext(Dispatchers.IO) { PhotoStore.delete(getApplication()) }
@@ -242,4 +309,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = Bitmap.createScaledBitmap(b, 128, (128f * b.height / b.width).toInt().coerceAtLeast(1), true)
         ByteArrayOutputStream().also { s.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
     }
+}
+
+/** InputStream.readNBytes existe desde Java 11 / API 33: versión compatible con minSdk 29. */
+private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (out.size() < max) {
+        val n = read(buf, 0, minOf(buf.size, max - out.size()))
+        if (n < 0) break
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
 }

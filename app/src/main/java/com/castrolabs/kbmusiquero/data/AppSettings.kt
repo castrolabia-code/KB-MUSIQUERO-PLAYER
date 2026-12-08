@@ -22,7 +22,8 @@ data class EditionStyle(
 )
 
 data class PhotoSettings(
-    val mode: PhotoMode = PhotoMode.FRAME,
+    /** Por defecto la foto NO aparece como recuadro/ícono: se ve como velo (transparencia). El recuadro muestra portadas. */
+    val mode: PhotoMode = PhotoMode.ALBUM_ART,
     val hasPhoto: Boolean = false,
     val version: Long = 0,
     val zoom: Float = 1f,

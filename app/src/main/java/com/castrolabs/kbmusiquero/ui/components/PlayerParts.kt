@@ -78,6 +78,8 @@ import com.castrolabs.kbmusiquero.R
 import com.castrolabs.kbmusiquero.data.EditionStyle
 import com.castrolabs.kbmusiquero.data.LogoSettings
 import com.castrolabs.kbmusiquero.data.OverlayArea
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
@@ -103,45 +105,63 @@ val LocalLogoImage = androidx.compose.runtime.staticCompositionLocalOf<ImageBitm
 val LocalLogoSettings = androidx.compose.runtime.staticCompositionLocalOf { LogoSettings() }
 
 /**
- * Logotipo "MUSIQUERO": emblema circular (imagen del usuario o disco vectorial) + palabra en Anton con
- * extrusión 3D, contorno y relleno elegidos por contraste (Legibility) para ser legible en todos los temas.
+ * Título "KB MUSIQUERO PLAYER" estilo grafiti: "MUSIQUERO" grande y "KB" / "PLAYER" como tags laterales.
+ * Letra Sedgwick Ave Display, extrusión 3D con sombra, contorno exterior claro ("cutback"), delineado interior
+ * oscuro y relleno multicolor por letra con brillo. El doble delineado mantiene la lectura en los 20 temas.
  */
 @Composable
-fun GraffitiLogo(modifier: Modifier = Modifier, text: String = "MUSIQUERO", maxSp: Float = 64f) {
-    val theme = LocalKbTheme.current
-    val ink = remember(theme) { Legibility.logoInk(theme) }
-    val img = LocalLogoImage.current
-    val ls = LocalLogoSettings.current
+fun GraffitiLogo(modifier: Modifier = Modifier, maxSp: Float = 64f) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    BoxWithConstraints(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "KB $text Player" },
+    BoxWithConstraints(modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = "KB MUSIQUERO PLAYER" },
         contentAlignment = Alignment.Center) {
-        val showBadge = ls.showImage
-        val gap = 10.dp
-        val base = TextStyle(fontFamily = KbFonts.Anton, fontSize = 100.sp, letterSpacing = 1.5.sp, textAlign = TextAlign.Center)
-        val w100 = remember(text) { measurer.measure(text, base).size }
+        val main = "MUSIQUERO"
+        val base = TextStyle(fontFamily = KbFonts.Graffiti, fontSize = 100.sp, letterSpacing = 1.sp, textAlign = TextAlign.Center)
+        val w100 = remember { measurer.measure(main, base).size.width }
         val avail = with(density) { maxWidth.toPx() }
-        // la insignia ocupa ~ la altura del texto: ancho total ≈ texto + altura + separación
-        val ratio = w100.height.toFloat() / w100.width
-        val gapPx = with(density) { gap.toPx() }
-        val textPx = if (showBadge) (avail - gapPx) / (1f + ratio * 0.95f) else avail
-        val fsVal = (100f * textPx * 0.86f / w100.width).coerceAtMost(maxSp)
-        val style = base.copy(fontSize = fsVal.sp)
-        val badgePx = w100.height * fsVal / 100f * 0.95f
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            if (showBadge) {
-                LogoBadge(img, ls, Modifier.size(with(density) { badgePx.toDp() }))
-                Spacer(Modifier.width(gap))
+        val fs = (100f * avail * 0.80f / w100).coerceAtMost(maxSp)
+        val tag = fs * 0.40f
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.rotate(-3f).layout { m, c ->
+            // los tags se superponen con offsets: recortar el alto sobrante para no dejar hueco bajo el título
+            val pl = m.measure(c); val h = (pl.height - with(density) { (tag * 0.85f).dp.roundToPx() }).coerceAtLeast(1)
+            layout(pl.width, h) { pl.place(0, 0) }
+        }) {
+            Box(Modifier.fillMaxWidth(0.86f), contentAlignment = Alignment.CenterStart) {
+                GraffitiWord("KB", tag, Modifier.offset(y = (tag * 0.35f).dp).rotate(-6f), colorShift = 0)
             }
-            Box {
-                for (i in 4 downTo 1) Text(text, Modifier.offset(x = (i * .7f).dp, y = (i * .9f).dp), style = style.copy(color = ink.depth.copy(alpha = .85f)), maxLines = 1, softWrap = false)
-                Text(text, style = style.copy(color = ink.outline, drawStyle = Stroke(width = with(density) { 3.dp.toPx() }, join = androidx.compose.ui.graphics.StrokeJoin.Round)), maxLines = 1, softWrap = false)
-                Text(text, style = style.copy(brush = Brush.verticalGradient(listOf(ink.fill, ink.fill.copy(alpha = .86f)))), maxLines = 1, softWrap = false)
-                // franja de color del tema bajo la palabra (identidad grafiti, sin afectar la lectura)
-                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(.92f).offset(y = 2.dp).height(4.dp).clip(RoundedCornerShape(2.dp))
-                    .background(Brush.horizontalGradient(theme.logoColors)))
+            GraffitiWord(main, fs, Modifier.offset(y = (-tag * 0.25f).dp), colorShift = 0)
+            Box(Modifier.fillMaxWidth(0.86f).offset(y = (-tag * 0.85f).dp), contentAlignment = Alignment.CenterEnd) {
+                GraffitiWord("PLAYER", tag, Modifier.rotate(-4f), colorShift = 3)
             }
         }
+    }
+}
+
+/** Una palabra con las capas grafiti (sombra 3D, cutback claro, delineado oscuro, relleno multicolor, destello). */
+@Composable
+fun GraffitiWord(text: String, sizeSp: Float, modifier: Modifier = Modifier, colorShift: Int = 0) {
+    val theme = LocalKbTheme.current
+    val ink = remember(theme) { Legibility.logoInk(theme) }
+    val density = LocalDensity.current
+    val style = TextStyle(fontFamily = KbFonts.Graffiti, fontSize = sizeSp.sp, letterSpacing = 1.sp)
+    val unit = with(density) { (sizeSp / 40f).dp.toPx() }
+    val colored = buildAnnotatedString {
+        var ci = colorShift
+        text.forEach { ch ->
+            if (ch == ' ') append(ch) else {
+                val c = theme.logoColors[ci++ % theme.logoColors.size]
+                withStyle(SpanStyle(brush = Brush.verticalGradient(listOf(c.lighten(.5f), c, c.darken(.18f))))) { append(ch) }
+            }
+        }
+    }
+    val cutback = if (ink.outline == Legibility.INK_DARK) Color.White else Color(0xFFFFF8E1)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        for (i in 6 downTo 1) Text(text, Modifier.offset(x = (i * unit * .22f).let { with(density) { it.toDp() } }, y = (i * unit * .3f).let { with(density) { it.toDp() } }),
+            style = style.copy(color = Color(0xFF0A0A0A).copy(alpha = .6f + i * .04f), drawStyle = Stroke(width = unit * 6.5f, join = StrokeJoin.Round)), maxLines = 1, softWrap = false)
+        Text(text, style = style.copy(color = cutback, drawStyle = Stroke(width = unit * 6.5f, join = StrokeJoin.Round)), maxLines = 1, softWrap = false)
+        Text(text, style = style.copy(color = Color(0xFF141218), drawStyle = Stroke(width = unit * 3f, join = StrokeJoin.Round)), maxLines = 1, softWrap = false)
+        Text(colored, style = style, maxLines = 1, softWrap = false)
+        Text(text, Modifier.offset(x = (-0.5).dp, y = (-0.8).dp).alpha(.18f), style = style.copy(color = Color.White), maxLines = 1, softWrap = false)
     }
 }
 

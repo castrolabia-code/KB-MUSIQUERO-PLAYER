@@ -16,6 +16,8 @@ object KbFonts {
     val Orbitron = FontFamily(Font(R.font.orbitron, FontWeight.Bold))
     /** Titular del logotipo: condensada, de alto impacto y muy legible. */
     val Anton = FontFamily(Font(R.font.anton))
+    /** Grafiti (handstyle) para el título KB MUSIQUERO PLAYER. */
+    val Graffiti = FontFamily(Font(R.font.sedgwick_display))
     /** Sans profesional (fuente variable) para títulos de sección y textos de interfaz. */
     @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
     val Montserrat = FontFamily(
@@ -29,6 +31,6 @@ object KbFonts {
     val EDITION: List<Pair<String, FontFamily>> = listOf(
         "Bungee" to Bungee, "Marker" to Marker, "Bangers" to Bangers, "Pacifico" to Pacifico,
         "Orbitron" to Orbitron, "Mono" to Lcd, "Sans" to FontFamily.SansSerif, "Serif" to FontFamily.Serif,
-        "Montserrat" to Montserrat, "Anton" to Anton,
+        "Montserrat" to Montserrat, "Anton" to Anton, "Grafiti" to Graffiti,
     )
 }

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">KB Musiquero Player</string>
+    <!-- Nombre bajo el ícono del lanzador (pedido del propietario) -->
+    <string name="launcher_name" translatable="false">MUSIQUERO</string>
     <string name="cd_previous">Anterior</string>
     <string name="cd_play">Reproducir</string>
     <string name="cd_pause">Pausar</string>
@@ -222,4 +224,24 @@
     <string name="edition_font_group">Tipografía y tamaño</string>
     <string name="edition_color_group">Color y efectos</string>
     <string name="edition_pos_group">Posición</string>
+    <string name="playlists">Playlists</string>
+    <string name="pl_save_queue">Guardar la cola como playlist</string>
+    <string name="pl_import">Importar M3U</string>
+    <string name="pl_empty">Todavía no hay playlists. Armá una cola y guardala, o importá un archivo M3U.</string>
+    <string name="pl_play">Reproducir</string>
+    <string name="pl_enqueue">Agregar a la cola</string>
+    <string name="pl_rename">Renombrar</string>
+    <string name="pl_export">Exportar M3U</string>
+    <string name="pl_delete">Eliminar</string>
+    <string name="pl_delete_confirm">¿Eliminar la playlist «%1$s»? Las canciones no se borran.</string>
+    <string name="pl_name">Nombre</string>
+    <string name="pl_songs">%1$d canciones</string>
+    <string name="pl_saved">Playlist guardada (%1$d canciones)</string>
+    <string name="pl_import_error">No se pudo leer el archivo M3U (máx. 2 MB).</string>
+    <string name="pl_import_none">Ninguna canción del M3U se encontró en este teléfono (%1$d sin encontrar).</string>
+    <string name="pl_import_done">Importadas %1$d canciones; %2$d no encontradas.</string>
+    <string name="pl_exported">M3U exportado</string>
+    <string name="pl_export_error">No se pudo exportar el M3U</string>
+    <string name="pl_export_note">El M3U exportado usa direcciones internas de Android: sirve en este teléfono y en apps que acepten content://.</string>
+    <string name="pl_add_to">Agregar a «%1$s»</string>
 </resources>

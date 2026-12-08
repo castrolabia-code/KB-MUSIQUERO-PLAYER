@@ -220,4 +220,24 @@
     <string name="edition_font_group">Font and size</string>
     <string name="edition_color_group">Color and effects</string>
     <string name="edition_pos_group">Position</string>
+    <string name="playlists">Playlists</string>
+    <string name="pl_save_queue">Save queue as playlist</string>
+    <string name="pl_import">Import M3U</string>
+    <string name="pl_empty">No playlists yet. Build a queue and save it, or import an M3U file.</string>
+    <string name="pl_play">Play</string>
+    <string name="pl_enqueue">Add to queue</string>
+    <string name="pl_rename">Rename</string>
+    <string name="pl_export">Export M3U</string>
+    <string name="pl_delete">Delete</string>
+    <string name="pl_delete_confirm">Delete playlist “%1$s”? The songs are not deleted.</string>
+    <string name="pl_name">Name</string>
+    <string name="pl_songs">%1$d songs</string>
+    <string name="pl_saved">Playlist saved (%1$d songs)</string>
+    <string name="pl_import_error">Could not read the M3U file (max 2 MB).</string>
+    <string name="pl_import_none">No song from the M3U was found on this phone (%1$d not found).</string>
+    <string name="pl_import_done">Imported %1$d songs; %2$d not found.</string>
+    <string name="pl_exported">M3U exported</string>
+    <string name="pl_export_error">Could not export the M3U</string>
+    <string name="pl_export_note">The exported M3U uses Android internal addresses: it works on this phone and in apps that accept content://.</string>
+    <string name="pl_add_to">Add to “%1$s”</string>
 </resources>

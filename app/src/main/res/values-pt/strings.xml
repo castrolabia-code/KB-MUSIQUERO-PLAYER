@@ -220,4 +220,24 @@
     <string name="edition_font_group">Fonte e tamanho</string>
     <string name="edition_color_group">Cor e efeitos</string>
     <string name="edition_pos_group">Posição</string>
+    <string name="playlists">Playlists</string>
+    <string name="pl_save_queue">Salvar fila como playlist</string>
+    <string name="pl_import">Importar M3U</string>
+    <string name="pl_empty">Ainda não há playlists. Monte uma fila e salve, ou importe um arquivo M3U.</string>
+    <string name="pl_play">Reproduzir</string>
+    <string name="pl_enqueue">Adicionar à fila</string>
+    <string name="pl_rename">Renomear</string>
+    <string name="pl_export">Exportar M3U</string>
+    <string name="pl_delete">Excluir</string>
+    <string name="pl_delete_confirm">Excluir a playlist “%1$s”? As músicas não são apagadas.</string>
+    <string name="pl_name">Nome</string>
+    <string name="pl_songs">%1$d músicas</string>
+    <string name="pl_saved">Playlist salva (%1$d músicas)</string>
+    <string name="pl_import_error">Não foi possível ler o arquivo M3U (máx. 2 MB).</string>
+    <string name="pl_import_none">Nenhuma música do M3U foi encontrada neste telefone (%1$d não encontradas).</string>
+    <string name="pl_import_done">Importadas %1$d músicas; %2$d não encontradas.</string>
+    <string name="pl_exported">M3U exportado</string>
+    <string name="pl_export_error">Não foi possível exportar o M3U</string>
+    <string name="pl_export_note">O M3U exportado usa endereços internos do Android: funciona neste telefone e em apps que aceitam content://.</string>
+    <string name="pl_add_to">Adicionar a “%1$s”</string>
 </resources>

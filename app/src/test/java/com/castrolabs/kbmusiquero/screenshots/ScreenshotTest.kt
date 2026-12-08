@@ -5,8 +5,6 @@ import com.castrolabs.kbmusiquero.ui.components.kbShell
 import com.castrolabs.kbmusiquero.ui.components.EditionLabel
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.PhotoVeil
-import com.castrolabs.kbmusiquero.ui.components.LocalLogoImage
-import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -84,7 +82,7 @@ class ScreenshotTest {
     private val nav = PlayerActions({}, {}, {}, {}, {})
 
     private fun settings(photo: Boolean) = AppSettings(loaded = true, viz = VizSettings(index = 0),
-        photo = PhotoSettings(mode = PhotoMode.FRAME, hasPhoto = photo))
+        photo = PhotoSettings(mode = PhotoMode.ALBUM_ART, hasPhoto = photo))
 
     private fun privatePhoto() = System.getProperty("kbPrivatePhoto")?.let { BitmapFactory.decodeFile(it) }
 
@@ -106,10 +104,9 @@ class ScreenshotTest {
     /** Solo se ejecuta con -PkbPrivatePhoto (y opcionalmente -PkbPrivateLogo): la imagen queda en build/ y NO se versiona. */
     @Test fun player_private_pedro() {
         val bmp = privatePhoto() ?: return
-        val logo = System.getProperty("kbPrivateLogo")?.let { BitmapFactory.decodeFile(it) }?.asImageBitmap()
         val s = settings(true).let { it.copy(photo = it.photo.copy(overlay = true)) }
         paparazzi.snapshot {
-            CompositionLocalProvider(LocalKbTheme provides Themes.YELLOW_URBAN, LocalLogoImage provides logo) {
+            CompositionLocalProvider(LocalKbTheme provides Themes.YELLOW_URBAN) {
                 Box(Modifier.fillMaxSize().background(Themes.YELLOW_URBAN.shell.dark)) {
                     PortraitLayout(PlayerCallbacks(), eq, s, ui, bmp, nav, false, compact = false) {}
                     PhotoVeil(bmp, s.photo)
@@ -118,7 +115,7 @@ class ScreenshotTest {
         }
     }
 
-    /** Logotipo "MUSIQUERO" en los 20 temas (emblema vectorial por defecto): verificación visual de legibilidad. */
+    /** Título grafiti "KB MUSIQUERO PLAYER" + nombre de edición en los 20 temas: verificación visual de legibilidad. */
     @Test fun logos_all20() {
         paparazzi.unsafeUpdateConfig(DeviceConfig.PIXEL_5.copy(screenHeight = 3100, softButtons = false))
         paparazzi.snapshot {

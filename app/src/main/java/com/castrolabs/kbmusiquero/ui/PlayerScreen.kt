@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -115,6 +116,7 @@ data class PlayerActions(
     val openSettings: () -> Unit,
     val openThemes: () -> Unit,
     val openVisualizer: () -> Unit,
+    val openPlaylists: () -> Unit = {},
 )
 
 /** Acciones sin estado para que la UI no dependa del ViewModel (testeable y reutilizable en capturas). */
@@ -377,6 +379,7 @@ private fun PlaylistButtons(cb: PlayerCallbacks, nav: PlayerActions) {
         KbButton3D(Icons.Filled.FolderOpen, b[0], stringResource(R.string.add), nav.openFiles, size = 40.dp)
         KbButton3D(Icons.Filled.DeleteSweep, b[2], stringResource(R.string.clear), cb.clearQueue, size = 40.dp)
         KbButton3D(Icons.AutoMirrored.Filled.QueueMusic, b[4], stringResource(R.string.library), nav.openLibrary, size = 40.dp)
+        KbButton3D(Icons.AutoMirrored.Filled.PlaylistPlay, b[6], stringResource(R.string.playlists), nav.openPlaylists, size = 40.dp)
     }
 }
 
