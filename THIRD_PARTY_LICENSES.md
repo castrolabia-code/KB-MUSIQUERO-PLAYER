@@ -27,3 +27,12 @@
 ## Recursos gráficos
 Logotipo, icono, texturas de materiales, botones y visualizadores: originales de Castro Labs, generados por
 código (vectores y Canvas). No se usan recursos, logotipos ni código de Winamp.
+
+## Datos de radio
+- **Radio Browser** (https://www.radio-browser.info): directorio comunitario de emisoras, de uso libre y
+  gratuito según el propio proyecto (revisar sus condiciones antes de una distribución pública). Se consulta en tiempo de ejecución; no se incluye ninguna copia en el APK.
+- Catálogo de fábrica: nombres, frecuencias y URLs públicas de 20 emisoras argentinas, usados solo para sintonizarlas.
+  No se incluyen logotipos ni marcas gráficas de las emisoras (la app dibuja insignias con iniciales). Cada emisora
+  es titular de sus contenidos y puede emitir su propia publicidad.
+- `tools/validate_radios.py` usa `requests` (Apache 2.0) y FFmpeg (LGPL/GPL) **solo como herramientas externas de
+  desarrollo**; no se distribuyen con la app.

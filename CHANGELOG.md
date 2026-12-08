@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.0] — 2026-12-08 — RADIO
+### Agregado
+- **Modo RADIO integrado** en el mismo reproductor (mismo ExoPlayer/MediaSession: nunca suenan dos cosas a la vez).
+- **Selector PLAYER / RADIO** en la cabecera: toque = cambiar de modo, mantener = ajustes del modo activo; LED,
+  háptica y clic opcionales; transición de ~250 ms desactivable; fundidos sin superposición. Conserva cola,
+  posición y última emisora; sigue sonando solo si el modo anterior sonaba.
+- Streaming HTTPS: MP3, AAC, HLS, listas M3U/PLS (detectadas por contenido), redirecciones seguras, metadatos ICY/ID3,
+  estados reales, reintentos con espera progresiva, URL alternativa, reconexión al cambiar Wi-Fi ↔ datos,
+  STOP que libera la red.
+- 20 emisoras argentinas de fábrica en memorias 01–20 (ver RADIO_STATIONS.md / RADIO_VALIDATION_REPORT.md).
+- Receptor **Vintage** (dial con emisoras reales, perilla, vúmetros con nivel real del PCM) y **Digital** (LCD,
+  insignia, LIVE, espectro real). Acabados: tema actual / nogal / acero.
+- Biblioteca de emisoras: pestañas Todas/AM/FM/Online/Favoritas/Memorias/Recientes/Mis radios/Buscar; favoritas con
+  orden y grupos; alta/edición con PROBAR RADIO; eliminar con confirmación.
+- Búsqueda en **Radio Browser** con filtros, categorías, paginación, vista previa y REPARAR EMISORA con confirmación.
+- Temporizador de apagado (15–120 min o personalizado), consumo de datos (estimado + medido), solo Wi-Fi, aviso de
+  datos móviles, importar/exportar (M3U, PLS, copia JSON con vista previa), diagnóstico redactado con COPIAR.
+- EQ compartido o independiente para la radio; visualizadores con el audio real de la radio.
+- `tools/validate_radios.py`: validación reproducible que exige audio decodificado.
+### Cambiado
+- Las capturas del reproductor muestran el nuevo selector en la cabecera (único cambio visual del modo música).
+- versionCode 4, versionName 0.3.0.
+
 ## [0.2.0] — 2026-12-08
 ### Cambiado (pedido del propietario)
 - Ícono del lanzador: el nombre bajo el ícono es **MUSIQUERO**; la app sigue llamándose KB MUSIQUERO PLAYER.

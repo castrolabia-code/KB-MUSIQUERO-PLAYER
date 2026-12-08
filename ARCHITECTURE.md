@@ -41,4 +41,9 @@ Texturas de materiales procedurales (Canvas) → no hay assets con licencias de 
 - `theme/` especificación de temas, 20 temas, texturas, fuentes, resolución de temas mezclados.
 - `skin/` CustomTheme y formato `.kbskin` validado.
 - `viz/` 20 visualizadores.
-- `ui/` pantallas y componentes.
+- `radio/` lógica de radio pura (emisora, biblioteca, seguridad de URL, detección de streams, Radio Browser, E/S).
+- `ui/` pantallas y componentes; `ui/radio/` receptor, biblioteca, búsqueda y ajustes de radio.
+
+## Radio
+Ver [RADIO_ARCHITECTURE.md](RADIO_ARCHITECTURE.md): un único ExoPlayer para música y radio, `RadioEngine` dentro del
+servicio, `ModeAwarePlayer` para los controles del sistema y `EngineBus` para el estado.

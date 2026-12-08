@@ -17,6 +17,18 @@ App offline-first, sin backend, sin cuentas. Superficies de entrada: archivos de
 - **Secretos**: ninguno en el código. Firma por variables de entorno/GitHub Secrets.
 - **Servicio exportado**: `PlaybackService` exportado como exige Media3 para controladores (Bluetooth/Auto/sistema).
 
+## Radio (v0.3.0)
+- Solo HTTPS; el tráfico en claro sigue deshabilitado globalmente; redirecciones manuales sin bajar a HTTP; se
+  rechazan `file:`, `content:`, `javascript:`, `rtsp:` y URLs con usuario/contraseña. TLS con validación normal
+  (no se desactiva nunca).
+- Comandos de sesión propios aceptados solo desde el paquete de la app.
+- Importaciones (M3U/PLS/JSON) ≤ 2 MB, con vista previa; IDs validados por regex; límites de longitud y de 2000 emisoras.
+- Respuestas de Radio Browser ≤ 4 MB; nombres de servidor validados contra `*.api.radio-browser.info`.
+- Diagnóstico: tokens, claves, firmas, sesiones y credenciales de URLs se reemplazan por `***`; se copia al
+  portapapeles, nunca se envía.
+- Sin mecanismos para eludir autenticación, restricciones geográficas ni protección de contenido.
+- Permiso nuevo: `ACCESS_NETWORK_STATE` (detectar Wi-Fi/datos y reconectar).
+
 ## Pendiente
 Credenciales SMB con Android Keystore (cuando exista la función), timeouts de red configurados por DataSource,
 revisión de dependencias con OWASP/Dependabot.

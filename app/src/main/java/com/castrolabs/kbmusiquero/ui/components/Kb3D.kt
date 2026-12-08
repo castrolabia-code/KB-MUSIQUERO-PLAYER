@@ -109,11 +109,7 @@ fun KbButton3D(
     val pressed by src.collectIsPressedAsState()
     val depth by animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 900f), label = "press")
     val bodyColor = if (enabled) color else color.copy(alpha = .4f)
-    val iconColor = when (spec.style) {
-        ButtonStyle.NEON -> color.lighten(.3f)
-        ButtonStyle.COMIC, ButtonStyle.SOFT, ButtonStyle.METAL, ButtonStyle.CHROME, ButtonStyle.WOOD -> spec.icon
-        else -> if (color.luminance() > 0.72f) Color(0xFF1A1A1A) else spec.icon
-    }
+    val iconColor = buttonInk(spec, color)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (label != null) Text(label, color = theme.shell.ink, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Box(
@@ -187,4 +183,11 @@ private fun DrawScope.drawButton(style: ButtonStyle, c: Color, rim: Color, depth
         drawCircle(Color(0xFF76FF03), 3.dp.toPx(), Offset(w - 9.dp.toPx(), press + 9.dp.toPx()))
         drawRoundRect(Color.White.copy(alpha = .9f), top + Offset(3f, 3f), Size(w - 6f, h - 6f), CornerRadius(cr.x - 3f), style = Stroke(2f))
     }
+}
+
+/** Color de ícono/texto sobre un botón 3D según el estilo del tema (lo usan también los rótulos de texto). */
+fun buttonInk(spec: com.castrolabs.kbmusiquero.theme.ButtonSpec, color: Color): Color = when (spec.style) {
+    ButtonStyle.NEON -> color.lighten(.3f)
+    ButtonStyle.COMIC, ButtonStyle.SOFT, ButtonStyle.METAL, ButtonStyle.CHROME, ButtonStyle.WOOD -> spec.icon
+    else -> if (color.luminance() > 0.72f) Color(0xFF1A1A1A) else spec.icon
 }

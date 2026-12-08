@@ -22,7 +22,7 @@ object StreamSniffer {
     fun sniff(contentType: String?, head: ByteArray): StreamKind {
         val ct = contentType?.lowercase()?.substringBefore(';')?.trim().orEmpty()
         val text = String(head, 0, minOf(head.size, 4096), Charsets.ISO_8859_1)
-        val trimmed = text.trimStart('﻿', ' ', '\r', '\n', '\t', 'ï', '»', '¿')
+        val trimmed = text.trimStart('\uFEFF', ' ', '\r', '\n', '\t', 'ï', '»', '¿')
         if (text.contains("#EXT-X-")) return StreamKind.HLS
         if (trimmed.startsWith("[playlist]", ignoreCase = true)) return StreamKind.PLS_LIST
         if (trimmed.startsWith("#EXTM3U")) return StreamKind.M3U_LIST
@@ -53,7 +53,7 @@ object StreamSniffer {
 
     /** URLs http(s) de una lista M3U/PLS de emisoras (no HLS), en orden. */
     fun parseList(kind: StreamKind, text: String): List<String> {
-        val lines = text.lineSequence().map { it.trim().trimStart('﻿') }
+        val lines = text.lineSequence().map { it.trim().trimStart('\uFEFF') }
         val urls = when (kind) {
             StreamKind.PLS_LIST -> lines.filter { Regex("^File\\d+=", RegexOption.IGNORE_CASE).containsMatchIn(it) }
                 .map { it.substringAfter('=').trim() }

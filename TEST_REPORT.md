@@ -1,5 +1,34 @@
 # Informe de pruebas — 2026-12-08
 
+## v0.3.0 (RADIO) — corrida actual
+`./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease` → **BUILD SUCCESSFUL**.
+- **105 pruebas, 0 fallos**: AudioDspTest 15 · SkinSecurityTest 15 · MiscTest 8 · PlaylistTest 6 ·
+  **RadioLogicTest 22** · **StreamResolverTest 12** · ScreenshotTest 12 · **RadioScreenshotTest 15**.
+- `lintDebug`: 0 errores (86 avisos: versiones de dependencias, recursos sin usar, etc.).
+- APK release sin firmar: 6,4 MB (R8).
+
+### Deterministas (sin Internet)
+| Suite | Qué demuestra |
+|---|---|
+| RadioLogicTest (22) | catálogo de 20 emisoras válido con memorias 1–20; instalación nueva; actualización del catálogo que no resucita borradas, no pisa personalizadas, no duplica por URL con parámetros de sesión y conserva memorias; borrar limpia memorias/favoritas/recientes; memorias asignar/mover/vaciar; favoritas orden/grupos; recientes con tope; dial que solo recorre emisoras reales y da la vuelta; frecuencia repetida; JSON ida y vuelta y JSON dañado/IDs inválidos; seguridad de URL (http, file, javascript, content, rtsp, credenciales, largo, loopback solo en pruebas); redacción de tokens; HLS vs lista M3U vs PLS vs HTML; firmas de audio; ICY; backoff 1-2-4-8-16-30-30 s; estimación MB/h; fixture de Radio Browser (HTTPS, frecuencia por nombre, UUID, servidores válidos); importación M3U/PLS con duplicados y rechazos; copia JSON ida y vuelta |
+| StreamResolverTest (12) | servidor HTTP local controlado (127.0.0.1): audio con cabeceras ICY y User-Agent, firma sin Content-Type, cadena de redirecciones, bucle de redirecciones limitado, lista M3U con entrada caída, PLS, manifiesto HLS no tratado como lista, página HTML, 404, lista vacía, rechazo de http y file sin conectar, timeout de lectura, cancelación, host inexistente |
+| RadioScreenshotTest (15) | Vintage (nogal, tema), Digital (tema, acero), errores (reconectando / HTTP 404), horizontal, tablet horizontal y vertical, biblioteca (todas, memorias, favoritas), búsqueda, alta de emisora, ajustes de radio, selector en 4 temas. Datos de estado fijados a mano (en JVM no hay red ni audio) |
+
+Las capturas del reproductor (`ScreenshotTest`) se regrabaron: la única diferencia es el selector PLAYER/RADIO en la
+cabecera (comparadas píxel a píxel contra la versión anterior; el resto queda igual salvo un desplazamiento de ~1 px).
+
+### Externas (Internet real) — separadas
+`tools/validate_radios.py` → RADIO_VALIDATION_REPORT.md: 8/20 con audio decodificado; 12 sin verificar desde el
+entorno (proxy). No forman parte de `testDebugUnitTest` para que el CI no dependa de emisoras de terceros.
+
+### No realizadas (requieren teléfono) — NO aprobadas
+Reproducción de radio en el teléfono, cambio de modo audible sin superposición, notificación/Bluetooth/auriculares en
+modo radio, cambio Wi-Fi ↔ datos, consumo medido, temporizador, PROBAR RADIO, SAF de importación/exportación,
+háptica/clic del selector, TalkBack, batería.
+
+---
+## Corridas anteriores
+
 Entorno: contenedor Linux cloud, JDK 21 (target 17), Android SDK 35, **sin emulador (sin KVM)**.
 
 ## Automáticas (JVM)

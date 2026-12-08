@@ -52,8 +52,8 @@ android {
         applicationId = "com.castrolabs.kbmusiquero"
         minSdk = 29
         targetSdk = 35
-        versionCode = (System.getenv("KB_VERSION_CODE") ?: "3").toInt()
-        versionName = "0.2.0"
+        versionCode = (System.getenv("KB_VERSION_CODE") ?: "4").toInt()
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

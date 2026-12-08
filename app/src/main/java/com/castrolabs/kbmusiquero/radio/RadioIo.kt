@@ -39,7 +39,7 @@ object RadioIo {
 
     fun preview(text: String, current: RadioLibrary, now: Long): Preview? {
         if (text.length > MAX_IMPORT_BYTES) return null
-        val t = text.trimStart('﻿').trim()
+        val t = text.trimStart('\uFEFF').trim()
         if (t.startsWith("{")) {
             val o = runCatching { JSONObject(t) }.getOrNull() ?: return null
             if (o.optString("format") != FORMAT) return null

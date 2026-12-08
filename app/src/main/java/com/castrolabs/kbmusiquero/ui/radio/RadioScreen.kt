@@ -71,6 +71,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -364,14 +367,21 @@ private fun Dial(v: RadioView, cb: RadioCallbacks, look: ReceiverLook, modifier:
                     if (major) drawText(measurer, f.toString(), Offset(x - 12f, base + 4f), TextStyle(color = look.dialInk, fontSize = 9.sp)); f += 100 } }
                 Band.ONLINE -> list.indices.forEach { i -> val x = xOf(i.toFloat()); drawLine(look.dialInk, Offset(x, base), Offset(x, base - 10f), 2f) }
             }
-            // emisoras reales: marcas y nombres cortos (alternados para no superponerse)
-            list.forEachIndexed { i, s ->
-                val p = posOf(s, v.band, list) ?: return@forEachIndexed
+            // emisoras reales: marca en la escala + nombre corto en la primera fila libre (sin superponerse).
+            // La sintonizada se ubica primero; si un nombre no entra en ninguna fila se omite (la marca queda).
+            val rowEnds = FloatArray(3) { -1f }
+            val rowH = (base - 26f) / 3f
+            list.sortedByDescending { it.id == cur?.id }.forEach { s ->
+                val p = posOf(s, v.band, list) ?: return@forEach
                 val x = xOf(p)
-                drawCircle(if (s.id == cur?.id) look.needle else look.dialDim, 3.5f, Offset(x, base - 20f))
-                val y = if (i % 2 == 0) 6f else 22f
-                drawText(measurer, s.shortName.take(8), Offset((x - 16f).coerceIn(2f, size.width - 50f), y),
-                    TextStyle(color = if (s.id == cur?.id) look.needle else look.dialDim, fontSize = 8.sp, fontWeight = FontWeight.Bold))
+                val isCur = s.id == cur?.id
+                drawCircle(if (isCur) look.needle else look.dialDim, 3.5f, Offset(x, base - 20f))
+                val style = TextStyle(color = if (isCur) look.needle else look.dialDim, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                val m = measurer.measure(s.shortName.take(8), style)
+                val left = (x - m.size.width / 2f).coerceIn(2f, size.width - m.size.width - 2f)
+                val row = rowEnds.indices.firstOrNull { rowEnds[it] < left - 4f } ?: return@forEach
+                rowEnds[row] = left + m.size.width
+                drawText(m, topLeft = Offset(left, 4f + row * rowH))
             }
             // aguja
             val nx = xOf(drag ?: needle)
@@ -564,8 +574,10 @@ private fun StationInfo(v: RadioView, cb: RadioCallbacks) {
         Spacer(Modifier.height(4.dp))
         // Metadatos: solo los que envía la emisora
         val song = listOfNotNull(e.meta.artist, e.meta.title).joinToString(" — ")
-        Text(if (song.isNotBlank()) "♪ $song" else stringResource(R.string.r_no_meta), Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
-            color = if (song.isNotBlank()) d.text else d.dim, fontFamily = d.font, fontSize = 15.sp, maxLines = 1)
+        if (song.isNotBlank()) Text("♪ $song", Modifier.fillMaxWidth().basicMarquee(iterations = Int.MAX_VALUE),
+            color = d.text, fontFamily = d.font, fontSize = 15.sp, maxLines = 1)
+        else Text(stringResource(R.string.r_no_meta), Modifier.fillMaxWidth(), color = d.dim, fontSize = 13.sp, maxLines = 2,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
         Spacer(Modifier.height(4.dp))
         val f = v.ui.format
         val kbps = f.bitrate?.let { it / 1000 } ?: e.meta.icyBitrate
@@ -615,7 +627,7 @@ private fun BandRow(v: RadioView, cb: RadioCallbacks) {
             val n = v.lib.bandStations(band).size
             KbButton3D(null, b[(i + 5) % b.size], stringResource(R.string.r_band_cd, band.name, n), { cb.setBand(band) }, size = 52.dp,
                 active = v.band == band, label = "$n") {
-                Text(band.name, fontWeight = FontWeight.Black, fontSize = if (band == Band.ONLINE) 10.sp else 14.sp, color = Color(0xFF111111))
+                Text(band.name, fontWeight = FontWeight.Black, fontSize = if (band == Band.ONLINE) 10.sp else 14.sp, color = com.castrolabs.kbmusiquero.ui.components.buttonInk(LocalKbTheme.current.buttons, b[(i + 5) % b.size]))
             }
         }
     }
@@ -665,8 +677,10 @@ private fun MemoryBanks(v: RadioView, cb: RadioCallbacks, columns: Int) {
                 val sel = v.bankB == bank
                 Text(label, Modifier.padding(start = 6.dp).clip(RoundedCornerShape(8.dp))
                     .background(if (sel) theme.buttons.colors[1] else theme.playlist.dim.copy(alpha = .25f))
+                    .then(if (sel) Modifier.border(1.5.dp, theme.playlist.text, RoundedCornerShape(8.dp)) else Modifier)
+                    .semantics { selected = sel }
                     .clickable { cb.setBank(bank) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                    color = if (sel) Color(0xFF111111) else theme.playlist.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    color = if (sel) inkOn(theme.buttons.colors[1]) else theme.playlist.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -686,7 +700,7 @@ private fun MemoryBanks(v: RadioView, cb: RadioCallbacks, columns: Int) {
                         .combinedClickable(onLongClickLabel = assignL, onLongClick = { if (v.engine.station != null) confirm = slot },
                             onClick = { st?.let { cb.play(it.id) } })
                         .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        val ink = if (cur) Color(0xFF111111) else theme.shell.ink
+                        val ink = if (cur) inkOn(theme.buttons.colors[1]) else theme.shell.ink
                         Text("%02d".format(slot), color = ink, fontWeight = FontWeight.Black, fontSize = 14.sp)
                         Text(st?.shortName ?: "—", color = ink.copy(alpha = .85f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -776,3 +790,6 @@ private fun FrequencyDialog(v: RadioView, cb: RadioCallbacks, onDismiss: () -> U
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
+
+/** Tinta legible sobre un color de fondo (negro sobre claros, blanco sobre oscuros). */
+internal fun inkOn(bg: Color): Color = if (bg.luminance() > 0.42f) Color(0xFF111111) else Color.White

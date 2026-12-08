@@ -50,8 +50,8 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 39 | Biblioteca MediaStore (canciones/artistas/álbumes/géneros/años/carpetas/favoritos/recientes) | Implementada | library/LibraryRepository.kt, LibraryScreen | libraryFilterAndSort, libraryScales25k (búsqueda < 2 s en 25k) | Sin índice Room propio aún; carga en memoria proyección mínima |
 | 40 | Búsqueda y orden asc/desc | Probada automáticamente | LibraryQuery | MiscTest | — |
 | 41 | Cola avanzada: reproducir ahora/siguiente/al final, mover, quitar, vaciar, saltar | Implementada | PlayerConnection, QueuePanel | — | Arrastrar y soltar pendiente (hay subir/bajar) |
-| 42 | Radio por URL manual (HTTPS) | Implementada | MainViewModel.openUrl | — | HTTP en claro bloqueado por política de seguridad |
-| 43 | Directorio/búsqueda de radios, favoritos de radio | Pendiente | — | — | Evaluar Radio Browser (licencia/uso) |
+| 42 | Radio por URL manual (HTTPS) | Implementada | MainViewModel.openUrl, StationEditor | UrlSafety probada | HTTP en claro bloqueado por política de seguridad |
+| 43 | Directorio/búsqueda de radios (Radio Browser), favoritos de radio | Probada automáticamente (lógica) | radio/RadioBrowser.kt, ui/radio/RadioSearchScreen.kt | RadioLogicTest (fixture JSON, parámetros), captura `search` | Consultas reales a la API no probadas desde el teléfono |
 | 44 | Modo compacto / automóvil / horizontal-tablet | Implementada | PlayerScreen | Capturas `compactAndCar`, `landscape` | Modo auto ≠ Android Auto |
 | 45 | Español (predeterminado), inglés, portugués + selector | Implementada | res/values*, SettingsScreen | — | Revisión nativa de traducciones pendiente |
 | 46 | Calidad gráfica 3 niveles | Implementada | LocalQuality | — | Métricas FPS no medidas (sin dispositivo) |
@@ -71,8 +71,35 @@ Estados: **Pendiente** · **En desarrollo** · **Implementada** (compila, sin pr
 | 60 | Copias de seguridad `.kbbackup` | Pendiente | — | — | Fase 12 |
 | 61 | Exclusión de carpetas / carpetas SAF en biblioteca / escaneo cancelable | Pendiente | — | — | Fase 3b (Room) |
 
+## Radio (v0.3.0)
+| # | Funcionalidad | Estado | Archivos | Pruebas / evidencia | Limitaciones |
+|---|---|---|---|---|---|
+| R1 | Modos MÚSICA/RADIO con un solo motor (sin reproducción simultánea) | Implementada | PlaybackService, RadioEngine, ModeAwarePlayer | Compila; diseño de un único ExoPlayer | Prueba física pendiente |
+| R2 | Selector PLAYER/RADIO (toque, mantener, LED, háptica, clic, animación desactivable) | Implementada | ui/components/ModeSelector.kt | Captura `mode_selector_states` y cabecera del reproductor | Háptica/sonido: prueba física pendiente |
+| R3 | Guardar/restaurar cola y posición al cambiar de modo; última emisora | Implementada | RadioEngine.setMode | — | Física pendiente |
+| R4 | Resolución HTTPS: redirecciones, HLS vs lista M3U, PLS, firma de audio, cancelación, timeout | Probada automáticamente | radio/StreamSniffer.kt | StreamResolverTest (12, servidor local), RadioLogicTest | — |
+| R5 | Rechazo de http://, esquemas peligrosos, credenciales | Probada automáticamente | radio/UrlSafety.kt | urlSafetyVerdicts | — |
+| R6 | Estados reales, reintentos 1-2-4…30 s, URL alternativa, reconexión de red, solo Wi-Fi | Implementada (backoff probado) | RadioEngine, RadioCore | backoffIsExponentialCappedAndLimited | Cambio Wi-Fi ↔ datos: física pendiente |
+| R7 | Metadatos ICY / ID3 (HLS) | Implementada (parser probado) | RadioEngine.onMetadata, IcyParser | icySplitAndParse | Depende de cada emisora |
+| R8 | 20 emisoras de fábrica + memorias preasignadas | Verificada parcialmente | assets/radio/default_stations.json | factoryCatalog…, RADIO_VALIDATION_REPORT (8/20 audio decodificado) | 12 sin verificar desde el entorno (proxy) |
+| R9 | Fusión de catálogo sin duplicar/resucitar/pisar | Probada automáticamente | RadioLibrary.mergeCatalog | catalogUpdateDoesNot… | — |
+| R10 | 20 memorias A/B (toque/mantener con confirmación) | Probada automáticamente (lógica) | RadioLibrary, MemoryBanks | memoriesAssignMoveClear, capturas | — |
+| R11 | Favoritas con orden y grupos; recientes | Probada automáticamente (lógica) | RadioLibrary | favoritesToggleOrderGroups, recents… | — |
+| R12 | Receptor Vintage (dial solo emisoras reales, perilla, vúmetros PCM) | Implementada | ui/radio/RadioScreen.kt | Capturas vintage/landscape/tablet; dialSteps… | Vúmetros: física pendiente |
+| R13 | Receptor Digital (LCD, insignia, LIVE, espectro) | Implementada | RadioScreen.kt | Capturas digital | — |
+| R14 | Frecuencia directa con selector si se repite | Probada automáticamente (lógica) | FrequencyDialog, byFrequency | frequencyLookupFindsSharedFrequency | — |
+| R15 | Alta/edición con PROBAR RADIO; guardar sin verificar | Implementada | StationEditor | Captura `add_station` | Física pendiente |
+| R16 | Búsqueda Radio Browser + vista previa + REPARAR EMISORA | Implementada | RadioController, RadioBrowser | Fixture JSON | API real no probada desde el teléfono |
+| R17 | EQ compartido/independiente; visualizadores con PCM de la radio | Implementada | MainViewModel, PlaybackService | — | Física pendiente |
+| R18 | Notificación, Bluetooth, foco de audio, auriculares desconectados → STOP | Implementada | ModeAwarePlayer, RadioEngine | — | Física pendiente |
+| R19 | Temporizador de apagado con fundido | Implementada | RadioEngine.sleep, SleepDialog | — | Física pendiente |
+| R20 | Consumo de datos estimado + medido | Implementada (estimación probada) | DataUsage, TransferListener | dataUsageEstimate | Medido: física pendiente |
+| R21 | Importar M3U/PLS/JSON con vista previa; exportar JSON/M3U | Probada automáticamente (lógica) | radio/RadioIo.kt | importM3uPls…, backupExportImportRoundTrip | Selector SAF: física pendiente |
+| R22 | Diagnóstico con redacción + COPIAR DIAGNÓSTICO | Implementada (redacción probada) | RadioController.diagnostics | redactionHidesSecrets | — |
+| R23 | es/en/pt, TalkBack, reducir movimiento, horizontal/tablet | Implementada | strings, semantics | Capturas landscape/tablet | Auditoría TalkBack pendiente |
+
 ## Progreso calculado
-- Total: 62 funciones (v0.1.1 agrega 37b). Probadas automáticamente: 14. Implementadas (sin prueba automática de comportamiento): 35.
-  Pendientes: 13. Probadas físicamente: 0.
-- **Verificado automáticamente: 14/62 = 23 %. Implementado (incluye verificado): 49/62 = 79 %.**
+- Reproductor (1–61, 37b): 62 funciones; #43 pasa a probada automáticamente (lógica) en v0.3.0.
+- Radio (R1–R23): 23 funciones; con alguna prueba automática de su lógica: 14; solo implementadas: 9. Probadas físicamente: 0.
+- Ninguna función de radio está marcada como probada en dispositivo.
   Ningún criterio de aceptación de fase que exija pruebas físicas está cumplido aún.

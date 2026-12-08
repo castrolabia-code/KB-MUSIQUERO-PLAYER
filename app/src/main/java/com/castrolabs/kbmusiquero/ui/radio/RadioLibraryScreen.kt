@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -319,6 +318,16 @@ private fun RepairDialog(st: Station, cb: LibraryCallbacks, onDismiss: () -> Uni
 @Composable
 fun StationEditor(original: Station?, engine: EngineState, onTest: (Station) -> Unit, onStopTest: () -> Unit,
                   onSave: (Station, Boolean) -> String?, onDismiss: () -> Unit, validateUrl: (String) -> String? = { null }) {
+    Dialog(onDismissRequest = { onStopTest(); onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        StationEditorForm(original, engine, onTest, onStopTest, onSave, onDismiss, validateUrl, Modifier.fillMaxWidth(0.95f))
+    }
+}
+
+/** Contenido del formulario (separado del diálogo para poder capturarlo y reutilizarlo). */
+@Composable
+fun StationEditorForm(original: Station?, engine: EngineState, onTest: (Station) -> Unit, onStopTest: () -> Unit,
+                      onSave: (Station, Boolean) -> String?, onDismiss: () -> Unit, validateUrl: (String) -> String? = { null },
+                      modifier: Modifier = Modifier, initiallyTested: Boolean = false) {
     val isNew = original == null
     var name by remember { mutableStateOf(original?.name ?: "") }
     var url by remember { mutableStateOf(original?.url ?: "https://") }
@@ -331,7 +340,7 @@ fun StationEditor(original: Station?, engine: EngineState, onTest: (Station) -> 
     var logo by remember { mutableStateOf(original?.logoUrl ?: "") }
     var alt by remember { mutableStateOf(original?.altUrl ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
-    var tested by remember { mutableStateOf(false) }
+    var tested by remember { mutableStateOf(initiallyTested) }
     fun build(): Station {
         val base = original ?: newUserStation(name.trim(), url.trim())
         return base.copy(name = name.trim().take(Station.MAX_NAME), url = url.trim(), shortName = short.trim().ifBlank { name.trim() }.take(Station.MAX_SHORT),
@@ -339,8 +348,8 @@ fun StationEditor(original: Station?, engine: EngineState, onTest: (Station) -> 
             city = city.trim().ifBlank { null }, genre = genre.trim().ifBlank { null }, logoUrl = logo.trim().ifBlank { null }, altUrl = alt.trim().ifBlank { null })
     }
     val previewOk = tested && engine.preview && engine.status == RadioStatus.PLAYING && engine.station?.url == url.trim()
-    Dialog(onDismissRequest = { onStopTest(); onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxWidth(0.95f).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1E1E22)).padding(16.dp).verticalScroll(rememberScrollState())) {
+    run {
+        Column(modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF1E1E22)).padding(16.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(if (isNew) R.string.r_add else R.string.r_edit), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             if (original?.source == StationSource.FACTORY) Text(stringResource(R.string.r_factory_edit_note), color = Color.Gray, fontSize = 11.sp)
             Field(stringResource(R.string.r_f_name) + " *", name) { name = it.take(Station.MAX_NAME) }
@@ -392,5 +401,4 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit) {
     OutlinedTextField(value, onChange, Modifier.fillMaxWidth().padding(top = 4.dp), singleLine = true, label = { Text(label) },
         colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White,
             focusedLabelColor = Color(0xFFFFD21F), unfocusedLabelColor = Color.LightGray))
-    @Suppress("UNUSED_EXPRESSION") Modifier.size(0.dp)
 }

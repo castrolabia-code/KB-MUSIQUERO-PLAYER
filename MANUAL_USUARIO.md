@@ -35,3 +35,21 @@ Eliminar una playlist nunca borra canciones.
 ## Modos
 Completo, Compacto y Automóvil (botones grandes; no manipules el teléfono al conducir). En horizontal/tablet la
 interfaz se reorganiza en tres columnas.
+
+## Radio (versión 0.3.0)
+La radio necesita Internet y consume datos; la música local funciona sin conexión. Las emisoras pueden emitir
+su propia publicidad.
+- **Cambiar a radio**: toca el selector **PLAYER / RADIO** arriba. Mantenerlo abre los ajustes del modo activo.
+  Si la música estaba sonando, la radio empieza sola; si estaba detenida, queda detenida. Al volver a PLAYER la
+  cola sigue donde estaba.
+- **Sintonizar**: toca o arrastra el dial (solo se detiene en emisoras reales), gira la perilla, usa ⏮ ⏭ o toca
+  la frecuencia para escribirla (si dos emisoras comparten frecuencia, eliges una). AM / FM / ONLINE cambian la banda.
+- **Memorias 01–20** (bancos A y B): toque = sintonizar; mantener = guardar ahí la emisora actual (pide confirmación).
+- **STOP** corta la conexión (no consume datos). Sin red, la app reintenta sola con esperas crecientes.
+- **Información de canción**: solo si la emisora la envía; si no, verás "Información no proporcionada por la emisora".
+- **Biblioteca (LISTA)**: pestañas, favoritas (con orden y grupos), editar, mover a memoria, REPARAR EMISORA y eliminar.
+- **Agregar**: nombre + URL `https://`; **PROBAR RADIO** la hace sonar sin guardarla. Puedes guardar sin verificar.
+- **Buscar**: directorio Radio Browser (Argentina por defecto) con filtros; ESCUCHAR para probar, AGREGAR para guardar.
+- **Ajustes de radio**: estilo Vintage/Digital, acabado, EQ independiente, tiempos de espera, reintentos, solo Wi-Fi,
+  aviso de datos móviles, temporizador de apagado, importar/exportar, restaurar emisoras de fábrica y diagnóstico
+  (COPIAR DIAGNÓSTICO oculta tokens y claves).

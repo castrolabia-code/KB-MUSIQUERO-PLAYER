@@ -1,5 +1,13 @@
 # PROGRESS — checkpoints
 
+## Checkpoint 4 — 2026-12-08 (v0.3.0: RADIO)
+- Fases 0–12 de la expansión RADIO + selector PLAYER/RADIO implementadas en el proyecto existente (sin app aparte).
+- Verificado: `testDebugUnitTest` 105 pruebas 0 fallos (34 nuevas de radio + 15 capturas de radio), `lintDebug` 0
+  errores, `assembleDebug`, `assembleRelease`.
+- Validación externa de emisoras: 8/20 audio decodificado; 12 sin verificar por el proxy del entorno (ver informe).
+- Pendiente físico (no aprobado): todo lo de radio en teléfono (ver TEST_REPORT).
+- Siguiente: probar el APK en el teléfono; correr `tools/validate_radios.py` desde Argentina.
+
 ## Checkpoint 3 — 2026-12-08 (v0.2.0)
 - Pedido del propietario: ícono con etiqueta "MUSIQUERO"; título grafiti KB MUSIQUERO PLAYER con sombra y
   delineado; sin cara como ícono en el cuerpo (el emblema con foto del checkpoint 2 se retiró; el recuadro muestra

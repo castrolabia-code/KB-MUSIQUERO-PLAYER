@@ -14,7 +14,10 @@ Paquete: `com.castrolabs.kbmusiquero`. Repositorio **público**: nunca versionar
 - Nada simulado: EQ = DSP real (`audio/Equalizer10Band`), visualizadores = PCM real (`audio/AudioTap` → `SpectrumAnalyzer`).
 - No inventar datos técnicos: si `Format` no trae bitrate/kHz se muestra "—".
 - No declarar formatos/funciones como probados sin evidencia; actualizar `FEATURE_MATRIX.md`.
-- Sin anuncios, cuentas, analítica, permisos innecesarios ni SMB1. Sin crossfade, ReplayGain, reverb, temporizador ni grabación de radio.
+- Sin anuncios, cuentas, analítica, permisos innecesarios ni SMB1. Sin crossfade, ReplayGain, reverb ni grabación de radio.
+  (El temporizador de apagado se agregó en v0.3.0 por pedido del propietario.)
+- Radio: solo HTTPS, nunca habilitar texto claro global ni desactivar TLS; no inventar resultados de emisoras
+  (validar con `tools/validate_radios.py`); un único ExoPlayer para música y radio.
 - "By Castro Labs" siempre visible en el reproductor (`ui/components/PlayerParts.kt` → `Signature`).
 - No publicar en Google Play ni subir secretos.
 
@@ -25,3 +28,5 @@ Paquete: `com.castrolabs.kbmusiquero`. Repositorio **público**: nunca versionar
 - `ui/PlayerScreen.kt` — layouts vertical/horizontal/compacto/automóvil (composables sin estado vía `PlayerCallbacks`).
 - `theme/` — 20 `ThemeSpec` + texturas procedurales; `skin/` — temas mezclados y `.kbskin`.
 - `viz/Visualizers.kt` — 20 visualizadores.
+- `radio/` — lógica de radio; `playback/RadioEngine.kt` — radio dentro del servicio; `ui/radio/` — pantallas de radio.
+  Ver `RADIO_ARCHITECTURE.md`.

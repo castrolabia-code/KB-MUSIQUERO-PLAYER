@@ -119,7 +119,7 @@ fun RadioSearchScreen(s: SearchUi, lib: RadioLibrary, engine: EngineState, cb: S
                 }
             }
         }
-        Text(stringResource(R.string.r_rb_note), color = Color.Gray, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 10.dp))
+        Text(stringResource(R.string.r_rb_note), color = theme.shell.ink.copy(alpha = .8f), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp))
         Box(Modifier.weight(1f).fillMaxWidth().padding(8.dp).kbInset(theme.playlist.bg, theme.shell.dark, 14.dp).padding(4.dp)) {
             val state = rememberLazyListState()
             val nearEnd by remember { derivedStateOf { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= s.results.size - 4 } ?: false } }
