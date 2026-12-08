@@ -36,15 +36,16 @@ import com.castrolabs.kbmusiquero.ui.components.VisualizerView
 
 /** Modo visualizador a pantalla completa. Toque: mostrar/ocultar controles. Deslizar: cambiar visualizador. */
 @Composable
-fun VisualizerScreen(vm: MainViewModel, s: AppSettings, ui: PlayerUi, onBack: () -> Unit) {
+fun VisualizerScreen(vm: MainViewModel, s: AppSettings, ui: PlayerUi, onBack: () -> Unit, onSelect: ((Int) -> Unit)? = null) {
+    val select: (Int) -> Unit = onSelect ?: { vm.setViz(s.viz.copy(index = it)) }
     var controls by rememberSaveable { mutableStateOf(true) }
     val b = LocalKbTheme.current.buttons.colors
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        VisualizerView(s.viz, ui.isPlaying, Modifier.fillMaxSize(), onSelect = { vm.setViz(s.viz.copy(index = it)) }, onLongPress = onBack, showName = controls, framed = false, onTap = { controls = !controls })
+        VisualizerView(s.viz, ui.isPlaying, Modifier.fillMaxSize(), onSelect = select, onLongPress = onBack, showName = controls, framed = false, onTap = { controls = !controls })
         if (controls) Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 KbButton3D(Icons.AutoMirrored.Filled.ArrowBack, b[4], stringResource(R.string.back), onBack, size = 48.dp)
-                Text("  " + (ui.title ?: ""), color = Color.White, fontSize = 16.sp, maxLines = 1)
+                Text("  " + listOfNotNull(ui.stationTitle?.takeIf { it != ui.title }, ui.title).joinToString(" — "), color = Color.White, fontSize = 16.sp, maxLines = 1)
             }
             Column {
                 Text(stringResource(R.string.tap_to_show_controls), color = Color.White.copy(alpha = .6f), fontSize = 11.sp)
@@ -53,7 +54,7 @@ fun VisualizerScreen(vm: MainViewModel, s: AppSettings, ui: PlayerUi, onBack: ()
                     if (ui.isPlaying) KbButton3D(Icons.Filled.Pause, b[2], stringResource(R.string.cd_pause), vm.player::pause)
                     else KbButton3D(Icons.Filled.PlayArrow, b[1], stringResource(R.string.cd_play), vm.player::play)
                     KbButton3D(Icons.Filled.SkipNext, b[4], stringResource(R.string.cd_next), vm.player::next)
-                    KbButton3D(null, b[5], "Next visualizer", { vm.setViz(s.viz.copy(index = (s.viz.index + 1) % com.castrolabs.kbmusiquero.viz.Visualizers.COUNT)) }) {
+                    KbButton3D(null, b[5], "Next visualizer", { select((s.viz.index + 1) % com.castrolabs.kbmusiquero.viz.Visualizers.COUNT) }) {
                         Text("${s.viz.index + 1}", color = Color.White, fontSize = 16.sp)
                     }
                 }

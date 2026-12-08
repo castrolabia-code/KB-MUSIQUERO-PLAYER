@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -69,13 +71,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun toast(msg: String) { _toast.value = msg }
     fun toastShown() { _toast.value = null }
 
+    /** Modo radio (UI). El servicio es el único dueño del reproductor; esto solo envía comandos. */
+    val radio = RadioController(app, viewModelScope, player, repo) { toast(it) }
+
     init {
         player.connect()
         viewModelScope.launch { playlists.load() }
+        // EQ independiente por modo: al cambiar PLAYER ⇄ RADIO la UI muestra el EQ del modo activo.
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.combine(radio.engine.map { it.mode }.distinctUntilChanged(), settings.map { it.loaded to it.radio.eqIndependent }.distinctUntilChanged()) { m, l -> m to l }
+                .collect { (m, l) -> if (l.first && eqLoaded) { val e = eqFor(m); _eq.value = e } }
+        }
         viewModelScope.launch {
             settings.collect { s ->
                 if (!s.loaded) return@collect
-                if (!eqLoaded) { eqLoaded = true; _eq.value = s.eq; EqSettings.update(s.eq.enabled, s.eq.gains, s.eq.bass, s.eq.treble) }
+                if (!eqLoaded) { eqLoaded = true; val e = eqFor(radio.engine.value.mode); _eq.value = e; EqSettings.update(e.enabled, e.gains, e.bass, e.treble) }
                 val key = s.photo.version to s.photo.filter
                 if (s.photo.hasPhoto && key != photoKey) { photoKey = key; refreshPhoto(s.photo) }
                 if (!s.photo.hasPhoto) { _photo.value = null; photoKey = null; original = null }
@@ -194,11 +204,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Estado del EQ para la UI (inmediato; la persistencia se difiere 250 ms). */
     val eq: StateFlow<EqState> = _eq.asStateFlow()
     private var eqLoaded = false
+    private fun radioEqActive() = radio.engine.value.mode == com.castrolabs.kbmusiquero.data.PlayMode.RADIO && settings.value.radio.eqIndependent
+    private fun eqFor(m: com.castrolabs.kbmusiquero.data.PlayMode) =
+        if (m == com.castrolabs.kbmusiquero.data.PlayMode.RADIO && settings.value.radio.eqIndependent) settings.value.radio.eq else settings.value.eq
     fun setEq(e: EqState) {
         _eq.value = e
         EqSettings.update(e.enabled, e.gains, e.bass, e.treble) // efecto inmediato en el hilo de audio
         eqSave?.cancel()
-        eqSave = viewModelScope.launch { delay(250); repo.setEq(e) }
+        val radioEq = radioEqActive()
+        eqSave = viewModelScope.launch { delay(250); if (radioEq) repo.setRadioEq(e) else repo.setEq(e) }
+    }
+    /** Al activar/desactivar el EQ independiente de la radio, aplicar de inmediato el EQ que corresponde. */
+    fun setRadioSettings(r: com.castrolabs.kbmusiquero.data.RadioSettings) = viewModelScope.launch {
+        repo.setRadio(r)
+        val m = radio.engine.value.mode
+        val e = if (m == com.castrolabs.kbmusiquero.data.PlayMode.RADIO && r.eqIndependent) settings.value.radio.eq else settings.value.eq
+        _eq.value = e; EqSettings.update(e.enabled, e.gains, e.bass, e.treble)
     }
     fun setBand(i: Int, db: Float) {
         val cur = _eq.value

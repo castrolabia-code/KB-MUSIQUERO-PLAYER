@@ -98,6 +98,8 @@ import com.castrolabs.kbmusiquero.ui.components.EqFader
 import com.castrolabs.kbmusiquero.ui.components.GraffitiLogo
 import com.castrolabs.kbmusiquero.ui.components.KbButton3D
 import com.castrolabs.kbmusiquero.ui.components.LcdPanel
+import com.castrolabs.kbmusiquero.ui.components.ModeSelector
+import com.castrolabs.kbmusiquero.data.PlayMode
 import com.castrolabs.kbmusiquero.ui.components.LocalKbTheme
 import com.castrolabs.kbmusiquero.ui.components.LocalQuality
 import com.castrolabs.kbmusiquero.ui.components.PanelHeader
@@ -117,6 +119,11 @@ data class PlayerActions(
     val openThemes: () -> Unit,
     val openVisualizer: () -> Unit,
     val openPlaylists: () -> Unit = {},
+    val toggleMode: () -> Unit = {},
+    val modeSettings: () -> Unit = {},
+    val clickSound: Boolean = false,
+    val modeAnimation: Boolean = true,
+    val switching: Boolean = false,
 )
 
 /** Acciones sin estado para que la UI no dependa del ViewModel (testeable y reutilizable en capturas). */
@@ -240,6 +247,8 @@ private fun Header(s: AppSettings, nav: PlayerActions) {
         KbButton3D(Icons.Filled.LibraryMusic, theme.buttons.colors[4], stringResource(R.string.library), nav.openLibrary, size = 44.dp)
         Spacer(Modifier.width(6.dp))
         KbButton3D(Icons.Filled.Palette, theme.buttons.colors[5], stringResource(R.string.editor), nav.openThemes, size = 44.dp)
+        Spacer(Modifier.weight(1f))
+        ModeSelector(PlayMode.MUSIC, nav.toggleMode, nav.modeSettings, clickSound = nav.clickSound, animate = nav.modeAnimation, switching = nav.switching)
         Spacer(Modifier.weight(1f))
         KbButton3D(Icons.Filled.Settings, theme.buttons.colors[0], stringResource(R.string.settings), nav.openSettings, size = 44.dp)
     }

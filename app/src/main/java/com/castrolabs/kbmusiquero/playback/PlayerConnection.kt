@@ -3,6 +3,7 @@ package com.castrolabs.kbmusiquero.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -198,4 +199,16 @@ class PlayerConnection(private val context: Context) {
     fun move(from: Int, to: Int) { controller?.let { if (to in 0 until it.mediaItemCount) it.moveMediaItem(from, to) } }
     fun clearQueue() { controller?.clearMediaItems() }
     fun clearError() { _ui.value = _ui.value.copy(error = null) }
+
+    // --- Comandos propios (modo / radio / temporizador): los ejecuta el servicio, dueño único del reproductor ---
+    private fun send(action: String, args: Bundle = Bundle.EMPTY) {
+        controller?.sendCustomCommand(KbCommands.command(action), args)
+    }
+    fun setMode(m: com.castrolabs.kbmusiquero.data.PlayMode) = send(KbCommands.SET_MODE, Bundle().apply { putString("mode", m.name) })
+    fun playStation(id: String) = send(KbCommands.RADIO_PLAY, Bundle().apply { putString("id", id) })
+    fun previewStation(json: String) = send(KbCommands.RADIO_PLAY, Bundle().apply { putString("json", json) })
+    fun stopRadio() = send(KbCommands.RADIO_STOP)
+    fun retryRadio() = send(KbCommands.RADIO_RETRY)
+    fun stepStation(delta: Int, band: String?) = send(KbCommands.RADIO_STEP, Bundle().apply { putInt("delta", delta); band?.let { putString("band", it) } })
+    fun sleep(minutes: Int) = send(KbCommands.SLEEP, Bundle().apply { putInt("minutes", minutes) })
 }

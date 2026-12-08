@@ -15,3 +15,4 @@ keystore.properties
 /private/
 app/src/private/
 app/src/test/snapshots/images/*private*
+__pycache__/

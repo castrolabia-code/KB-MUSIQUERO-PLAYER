@@ -79,6 +79,32 @@ data class VizSettings(
     val colorB: Long = 0xFF34C759,
 )
 
+enum class PlayMode { MUSIC, RADIO }
+enum class RadioStyle { VINTAGE, DIGITAL }
+/** Apariencia del receptor: hereda el tema actual o usa un acabado propio de la radio. */
+enum class RadioLook { FOLLOW_THEME, WALNUT, BRUSHED_STEEL }
+
+/** Ajustes del modo radio: independientes de los del reproductor (EQ, visualizador, estilo, red). */
+data class RadioSettings(
+    val mode: PlayMode = PlayMode.MUSIC,
+    val style: RadioStyle = RadioStyle.VINTAGE,
+    val look: RadioLook = RadioLook.FOLLOW_THEME,
+    val band: String = "FM",
+    /** false = el EQ es compartido con el reproductor; true = la radio tiene su propio EQ. */
+    val eqIndependent: Boolean = false,
+    val eq: EqState = EqState(),
+    val vizIndex: Int = 3,
+    val connectTimeoutS: Int = 10,
+    val readTimeoutS: Int = 20,
+    val maxRetries: Int = 5,
+    val wifiOnly: Boolean = false,
+    val mobileWarning: Boolean = true,
+    /** Transición visual de ~250 ms al cambiar PLAYER ⇄ RADIO (se puede desactivar). */
+    val modeAnimation: Boolean = true,
+    /** Sonido de clic del sistema al pulsar el selector de modo (respeta la configuración del teléfono). */
+    val clickSound: Boolean = false,
+)
+
 data class AppSettings(
     val themeId: String = "yellow_urban",
     val edition: EditionStyle = EditionStyle(),
@@ -96,5 +122,6 @@ data class AppSettings(
     val favorites: Set<String> = emptySet(),
     val customThemesJson: String = "[]",
     val privateSeeded: Boolean = false,
+    val radio: RadioSettings = RadioSettings(),
     val loaded: Boolean = false,
 )

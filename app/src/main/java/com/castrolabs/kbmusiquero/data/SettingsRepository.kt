@@ -59,6 +59,14 @@ class SettingsRepository(private val context: Context) {
         val lgHas = booleanPreferencesKey("lg_has"); val lgVer = longPreferencesKey("lg_ver"); val lgMain = booleanPreferencesKey("lg_main")
         val lgShow = booleanPreferencesKey("lg_show"); val lgZoom = floatPreferencesKey("lg_zoom"); val lgY = floatPreferencesKey("lg_y")
         val privSeeded = booleanPreferencesKey("priv_seeded")
+        // --- Radio (v0.3.0) ---
+        val rMode = stringPreferencesKey("r_mode"); val rStyle = stringPreferencesKey("r_style"); val rLook = stringPreferencesKey("r_look")
+        val rBand = stringPreferencesKey("r_band"); val rEqInd = booleanPreferencesKey("r_eq_ind")
+        val rEqOn = booleanPreferencesKey("r_eq_on"); val rEqGains = stringPreferencesKey("r_eq_gains"); val rEqBass = floatPreferencesKey("r_eq_bass")
+        val rEqTreble = floatPreferencesKey("r_eq_treble"); val rEqPreset = stringPreferencesKey("r_eq_preset"); val rEqCustom = stringPreferencesKey("r_eq_custom")
+        val rViz = intPreferencesKey("r_viz"); val rConnT = intPreferencesKey("r_conn_t"); val rReadT = intPreferencesKey("r_read_t")
+        val rRetries = intPreferencesKey("r_retries"); val rWifi = booleanPreferencesKey("r_wifi"); val rMobWarn = booleanPreferencesKey("r_mob_warn")
+        val rAnim = booleanPreferencesKey("r_anim"); val rClick = booleanPreferencesKey("r_click")
     }
 
     val settings: Flow<AppSettings> = ds.data.map { p -> read(p) }
@@ -106,9 +114,41 @@ class SettingsRepository(private val context: Context) {
             uiMode = enumOf(p[K.uiMode], d.uiMode), showRemaining = p[K.remaining] ?: false,
             eqExpanded = p[K.eqExp] ?: true, playlistExpanded = p[K.plExp] ?: true,
             favorites = p[K.favs] ?: emptySet(), customThemesJson = p[K.customThemes] ?: "[]",
-            privateSeeded = p[K.privSeeded] ?: false, loaded = true,
+            privateSeeded = p[K.privSeeded] ?: false,
+            radio = readRadio(p), loaded = true,
         )
     }
+
+    private fun readRadio(p: Preferences): RadioSettings {
+        val d = RadioSettings()
+        return RadioSettings(
+            mode = enumOf(p[K.rMode], d.mode), style = enumOf(p[K.rStyle], d.style), look = enumOf(p[K.rLook], d.look),
+            band = p[K.rBand] ?: d.band, eqIndependent = p[K.rEqInd] ?: d.eqIndependent,
+            eq = EqState(enabled = p[K.rEqOn] ?: true, gains = floats(p[K.rEqGains]), bass = p[K.rEqBass] ?: 0f,
+                treble = p[K.rEqTreble] ?: 0f, presetId = p[K.rEqPreset] ?: "flat", customGains = floats(p[K.rEqCustom])),
+            vizIndex = p[K.rViz] ?: d.vizIndex,
+            connectTimeoutS = (p[K.rConnT] ?: d.connectTimeoutS).coerceIn(3, 60), readTimeoutS = (p[K.rReadT] ?: d.readTimeoutS).coerceIn(5, 120),
+            maxRetries = (p[K.rRetries] ?: d.maxRetries).coerceIn(0, 20), wifiOnly = p[K.rWifi] ?: d.wifiOnly,
+            mobileWarning = p[K.rMobWarn] ?: d.mobileWarning, modeAnimation = p[K.rAnim] ?: d.modeAnimation, clickSound = p[K.rClick] ?: d.clickSound,
+        )
+    }
+
+    suspend fun setMode(m: PlayMode) = edit { it[K.rMode] = m.name }
+
+    /** Ajustes de radio (sin el modo ni el EQ, que tienen sus propias funciones). */
+    suspend fun setRadio(r: RadioSettings) = edit {
+        it[K.rStyle] = r.style.name; it[K.rLook] = r.look.name; it[K.rBand] = r.band; it[K.rEqInd] = r.eqIndependent
+        it[K.rViz] = r.vizIndex; it[K.rConnT] = r.connectTimeoutS; it[K.rReadT] = r.readTimeoutS; it[K.rRetries] = r.maxRetries
+        it[K.rWifi] = r.wifiOnly; it[K.rMobWarn] = r.mobileWarning; it[K.rAnim] = r.modeAnimation; it[K.rClick] = r.clickSound
+    }
+
+    suspend fun setRadioEq(e: EqState) = edit {
+        it[K.rEqOn] = e.enabled; it[K.rEqGains] = e.gains.csv(); it[K.rEqBass] = e.bass; it[K.rEqTreble] = e.treble
+        it[K.rEqPreset] = e.presetId; it[K.rEqCustom] = e.customGains.csv()
+    }
+
+    suspend fun saveVolume(v: Float) = edit { it[K.volume] = v.coerceIn(0f, 1f) }
+    suspend fun loadVolume(): Float = ds.data.first()[K.volume] ?: DEFAULT_VOLUME
 
     suspend fun current(): AppSettings = settings.first()
 
@@ -162,7 +202,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun resetAll() = edit { p ->
         val q = p[K.queue]; val qi = p[K.queueIdx]; val qp = p[K.queuePos]; val seeded = p[K.privSeeded]
+        val mode = p[K.rMode]; val vol = p[K.volume]
         p.clear()
+        if (mode != null) p[K.rMode] = mode
+        if (vol != null) p[K.volume] = vol
         if (seeded != null) p[K.privSeeded] = seeded
         if (q != null) p[K.queue] = q
         if (qi != null) p[K.queueIdx] = qi

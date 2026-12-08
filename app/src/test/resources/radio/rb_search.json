@@ -1,0 +1,7 @@
+[
+ {"stationuuid":"11111111-aaaa-bbbb-cccc-000000000001","name":"FM Ejemplo 99.9","url":"http://example.invalid/old","url_resolved":"https://stream.example.invalid/live.mp3","homepage":"https://example.invalid","favicon":"","tags":"rock,pop","country":"Argentina","countrycode":"AR","state":"Buenos Aires","language":"spanish","codec":"MP3","bitrate":128,"hls":0,"lastcheckok":1,"clickcount":50,"votes":3},
+ {"stationuuid":"11111111-aaaa-bbbb-cccc-000000000002","name":"Solo HTTP","url":"http://example.invalid/a","url_resolved":"http://example.invalid/a","tags":"","country":"Argentina","countrycode":"AR","codec":"AAC","bitrate":64,"hls":0,"lastcheckok":0,"clickcount":1,"votes":0},
+ {"stationuuid":"11111111-aaaa-bbbb-cccc-000000000003","name":"Radio AM 1110","url":"https://am.example.invalid/hls/master.m3u8","url_resolved":"","tags":"noticias","country":"Argentina","countrycode":"AR","codec":"AAC","bitrate":0,"hls":1,"lastcheckok":1,"clickcount":9,"votes":1},
+ {"stationuuid":"","name":"sin uuid","url":"https://x.invalid/"},
+ {"name":"sin campos"}
+]

@@ -48,6 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.castrolabs.kbmusiquero.data.GraphicsQuality
+import com.castrolabs.kbmusiquero.data.PlayMode
+import com.castrolabs.kbmusiquero.ui.radio.RadioHost
+import com.castrolabs.kbmusiquero.ui.radio.RadioLibraryHost
+import com.castrolabs.kbmusiquero.ui.radio.RadioNav
+import com.castrolabs.kbmusiquero.ui.radio.RadioSearchHost
+import com.castrolabs.kbmusiquero.ui.radio.RadioSettingsHost
 import com.castrolabs.kbmusiquero.skin.CustomTheme
 import com.castrolabs.kbmusiquero.theme.KbFonts
 import com.castrolabs.kbmusiquero.theme.ThemeResolver
@@ -63,7 +69,7 @@ import com.castrolabs.kbmusiquero.R
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 
-enum class Screen { PLAYER, LIBRARY, SETTINGS, THEMES, VISUALIZER, PLAYLISTS }
+enum class Screen { PLAYER, LIBRARY, SETTINGS, THEMES, VISUALIZER, PLAYLISTS, RADIO_LIBRARY, RADIO_SEARCH, RADIO_SETTINGS, RADIO_DIAG }
 
 @Composable
 fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
@@ -72,6 +78,7 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
     val ui by vm.player.ui.collectAsState()
     val photo by vm.photo.collectAsState()
     val toast by vm.toast.collectAsState()
+    val engine by vm.radio.engine.collectAsState()
     val ctx = LocalContext.current
     val reducedMotion = remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
     val customs = remember(s.customThemesJson) { CustomTheme.listFromJson(s.customThemesJson) }
@@ -101,20 +108,39 @@ fun KbRoot(incomingUri: Uri?, onIncomingConsumed: () -> Unit) {
                     Splash(s) { splashDone = true }
                 } else {
                     BackHandler(screen != Screen.PLAYER) { screen = Screen.PLAYER }
+                    val modeAnim = s.radio.modeAnimation && !reducedMotion
                     val nav = PlayerActions(
                         openFiles = { openFiles.launch(arrayOf("audio/*", "application/ogg")) },
                         openLibrary = { screen = Screen.LIBRARY }, openSettings = { screen = Screen.SETTINGS },
                         openThemes = { screen = Screen.THEMES }, openVisualizer = { screen = Screen.VISUALIZER },
                         openPlaylists = { screen = Screen.PLAYLISTS },
+                        toggleMode = { vm.radio.toggleMode() }, modeSettings = { screen = Screen.SETTINGS },
+                        clickSound = s.radio.clickSound, modeAnimation = modeAnim, switching = engine.switching,
+                    )
+                    val radioNav = RadioNav(
+                        openLibrary = { screen = Screen.RADIO_LIBRARY }, openSearch = { screen = Screen.RADIO_SEARCH },
+                        openSettings = { screen = Screen.RADIO_SETTINGS }, openDiagnostics = { screen = Screen.RADIO_DIAG },
+                        openViz = { screen = Screen.VISUALIZER }, modeSettings = { screen = Screen.RADIO_SETTINGS },
                     )
                     AnimatedContent(screen, transitionSpec = { fadeIn(tween(if (reducedMotion) 0 else 180)) togetherWith fadeOut(tween(if (reducedMotion) 0 else 120)) }, label = "nav") { sc ->
                         when (sc) {
-                            Screen.PLAYER -> PlayerScreen(vm, s, ui, photo, nav)
+                            // PLAYER ⇄ RADIO: transición de ~250 ms (desactivable y nula con "reducir movimiento").
+                            Screen.PLAYER -> AnimatedContent(engine.mode, transitionSpec = {
+                                fadeIn(tween(if (modeAnim) 250 else 0)) togetherWith fadeOut(tween(if (modeAnim) 200 else 0))
+                            }, label = "mode") { m ->
+                                if (m == PlayMode.RADIO) RadioHost(vm, s, ui, radioNav, reducedMotion) else PlayerScreen(vm, s, ui, photo, nav)
+                            }
                             Screen.LIBRARY -> LibraryScreen(vm, s, onBack = { screen = Screen.PLAYER })
                             Screen.SETTINGS -> SettingsScreen(vm, s, onBack = { screen = Screen.PLAYER })
                             Screen.THEMES -> ThemesScreen(vm, s, onBack = { screen = Screen.PLAYER })
-                            Screen.VISUALIZER -> VisualizerScreen(vm, s, ui, onBack = { screen = Screen.PLAYER })
+                            Screen.VISUALIZER -> VisualizerScreen(vm, if (engine.mode == PlayMode.RADIO) s.copy(viz = s.viz.copy(index = s.radio.vizIndex)) else s, ui,
+                                onBack = { screen = Screen.PLAYER },
+                                onSelect = if (engine.mode == PlayMode.RADIO) { i -> vm.setRadioSettings(s.radio.copy(vizIndex = i)) } else null)
                             Screen.PLAYLISTS -> PlaylistsScreen(vm, onBack = { screen = Screen.PLAYER })
+                            Screen.RADIO_LIBRARY -> RadioLibraryHost(vm, onBack = { screen = Screen.PLAYER }, onSearch = { screen = Screen.RADIO_SEARCH })
+                            Screen.RADIO_SEARCH -> RadioSearchHost(vm, onBack = { screen = Screen.PLAYER })
+                            Screen.RADIO_SETTINGS -> RadioSettingsHost(vm, s, ui, onBack = { screen = Screen.PLAYER }, diagnostics = false)
+                            Screen.RADIO_DIAG -> RadioSettingsHost(vm, s, ui, onBack = { screen = Screen.PLAYER }, diagnostics = true)
                         }
                     }
                     val veil = photo
